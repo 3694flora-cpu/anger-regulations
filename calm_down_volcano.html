@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calm Down Volcano 火山冷靜大冒險</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@600;700;800&display=swap');
+
+    :root {
+      --bg-cream: #FDFBF7;
+      --soft-teal: #CCFBF1;
+      --sky-blue: #E0F2FE;
+      --gentle-coral: #FFE4E6;
+    }
+
+    body {
+      font-family: 'Nunito', 'Noto Sans TC', "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDFBF7 50%, #FFEDD5 100%);
+      color: #1E293B;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      overflow-x: hidden;
+      transition: background 0.5s ease;
+    }
+
+    body.mode-classwork {
+      background: linear-gradient(135deg, #E0F2FE 0%, #F8FAFC 50%, #E0E7FF 100%);
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Noto Sans TC', "PingFang HK", sans-serif;
+    }
+
+    /* 3D Tactile Buttons for Tablet & Smartboard */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.16);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.16);
+    }
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Volcano Mascot Animations */
+    @keyframes volcanoRumble {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-3px, -1px) rotate(-1deg); }
+      75% { transform: translate(3px, -1px) rotate(1deg); }
+    }
+    @keyframes volcanoBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.035); }
+    }
+    @keyframes smokeRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.85; }
+      100% { transform: translateY(-28px) scale(1.35); opacity: 0; }
+    }
+    @keyframes hotspotPulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.25); opacity: 0.55; }
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes popStar {
+      0% { transform: scale(0) rotate(-25deg); opacity: 0; }
+      65% { transform: scale(1.22) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes avatarSpeak {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.04); }
+    }
+    @keyframes speakingGlow {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.55), 0 8px 18px rgba(14, 165, 233, 0.25); }
+      50% { box-shadow: 0 0 0 8px rgba(20, 184, 166, 0.7), 0 10px 22px rgba(20, 184, 166, 0.35); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+    }
+
+    .volcano-hot { animation: volcanoRumble 0.4s infinite ease-in-out; }
+    .volcano-calm { animation: volcanoBreathe 3.2s infinite ease-in-out; }
+    .smoke-puff { animation: smokeRise 2.2s infinite ease-out; }
+    .hotspot-ring { animation: hotspotPulse 1.6s infinite ease-in-out; transform-origin: center; transform-box: fill-box; }
+    .shake { animation: gentleShake 0.35s ease-in-out; }
+    .star-pop { animation: popStar 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .avatar-speaking { animation: avatarSpeak 0.55s infinite ease-in-out; }
+    .speaking-active {
+      animation: speakingGlow 0.9s infinite ease-in-out;
+      border-color: #0284C7 !important;
+      position: relative;
+    }
+    .speaking-active::after {
+      content: '🔊';
+      position: absolute;
+      top: -10px;
+      right: -8px;
+      background: #0284C7;
+      color: #FFFFFF;
+      font-size: 13px;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      z-index: 20;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    /* Breathing Orb Smooth Transition */
+    .breath-orb {
+      transition: transform 4s ease-in-out, background-color 1s ease, box-shadow 1s ease;
+    }
+
+    /* Print Styles for Certificate */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #heroModal, #heroModal * {
+        visibility: visible !important;
+      }
+      #heroModal {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Student Name & Home Task / Classwork Check-In Modal -->
+  <div id="profileModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-[2.5rem] border-4 border-amber-400 shadow-2xl p-6 sm:p-8 max-w-lg w-full my-auto">
+      <div class="text-center mb-4">
+        <div class="text-5xl mb-1.5">🌋🎭</div>
+        <span class="inline-block bg-amber-100 text-amber-900 font-display font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full mb-1">
+          CALM DOWN VOLCANO • 火山冷靜大冒險
+        </span>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">
+          Student Check-In <span class="text-amber-600">學生登記</span>
+        </h1>
+        <p class="text-xs sm:text-sm font-bold text-slate-500 mt-1">
+          Choose Home Task or Classwork • 請選擇「家課」或「課堂活動」
+        </p>
+      </div>
+
+      <form id="profileForm" onsubmit="saveStudentProfile(event)" class="space-y-4">
+        <!-- Activity Mode Selector -->
+        <div>
+          <label class="block font-display font-bold text-sm sm:text-base text-slate-700 mb-1.5">
+            1. Activity Mode 活動模式：
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="modeBtn-Home Task" onclick="selectTaskMode('Home Task', this)"
+              class="btn-3d py-3 px-2 rounded-2xl font-display font-bold text-sm sm:text-base border-3 bg-amber-400 border-amber-600 text-amber-950 flex flex-col items-center justify-center leading-tight">
+              <span class="text-xl mb-0.5">🏠 🔊</span>
+              <span>Home Task</span>
+              <span class="text-xs opacity-90">功課練習</span>
+            </button>
+            <button type="button" id="modeBtn-Classwork" onclick="selectTaskMode('Classwork', this)"
+              class="btn-3d py-3 px-2 rounded-2xl font-display font-bold text-sm sm:text-base border-3 bg-slate-100 border-slate-300 text-slate-700 flex flex-col items-center justify-center leading-tight">
+              <span class="text-xl mb-0.5">🏫 🔊</span>
+              <span>Classwork</span>
+              <span class="text-xs opacity-90">課堂練習</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Student Name Input -->
+        <div>
+          <label for="studentNameInput" class="block font-display font-bold text-sm sm:text-base text-slate-700 mb-1">
+            2. Student Name 學生姓名： <span class="text-rose-500">*</span>
+          </label>
+          <input id="studentNameInput" type="text" required maxlength="28" placeholder="Enter your name / 請輸入姓名..."
+            class="w-full px-4 py-3 rounded-2xl border-3 border-sky-300 focus:border-teal-500 focus:outline-none font-display font-bold text-lg sm:text-xl text-slate-800 bg-sky-50/50" />
+        </div>
+
+        <!-- Optional Class & Date -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="studentClassInput" class="block font-display font-bold text-xs sm:text-sm text-slate-600 mb-1">
+              Class 班別 (選填)：
+            </label>
+            <input id="studentClassInput" type="text" maxlength="16" placeholder="e.g. 1A / 小一甲"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-teal-500 focus:outline-none font-bold text-base text-slate-800" />
+          </div>
+          <div>
+            <label for="studentDateInput" class="block font-display font-bold text-xs sm:text-sm text-slate-600 mb-1">
+              Date 日期：
+            </label>
+            <input id="studentDateInput" type="text" maxlength="24"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-teal-500 focus:outline-none font-bold text-base text-slate-800" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-lg sm:text-xl py-3.5 rounded-2xl border-3 border-emerald-700 mt-2">
+          ▶ Start Adventure 開始冒險！
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Bilingual Audio Bar -->
+  <header id="topHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-4 border-amber-300 px-3 sm:px-5 py-2 shadow-sm transition-colors">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Game Title, Quick Mode Switcher & Student Badge -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-2xl sm:text-3xl cursor-pointer" onclick="speakTap('Calm Down Volcano!', '火山冷靜大冒險！', this)">🌋</span>
+        <div class="hidden xl:block leading-tight cursor-pointer" onclick="speakTap('Calm Down Volcano', '火山冷靜大冒險', this)">
+          <div class="font-display font-bold text-base text-slate-800">Calm Down Volcano</div>
+          <div class="font-display font-bold text-xs text-amber-700">火山冷靜大冒險</div>
+        </div>
+
+        <!-- Quick Mode Switch Pill -->
+        <div class="inline-flex bg-slate-100 p-1 rounded-2xl border-2 border-slate-300">
+          <button id="quickMode-Home Task" onclick="quickSwitchMode('Home Task', this)"
+            class="px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm transition bg-amber-400 text-amber-950 shadow-sm">
+            🏠 Home Task 功課
+          </button>
+          <button id="quickMode-Classwork" onclick="quickSwitchMode('Classwork', this)"
+            class="px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm transition text-slate-600 hover:text-slate-900">
+            🏫 Classwork 課堂
+          </button>
+        </div>
+
+        <!-- Student Name Pill -->
+        <button onclick="openProfileModal(this)" title="Edit Student Name or Class 修改姓名或班別"
+          class="btn-3d bg-teal-50 hover:bg-teal-100 border-2 border-teal-300 rounded-full px-3 py-1 flex items-center gap-1 text-xs sm:text-sm font-display font-bold text-teal-900">
+          <span>👤</span>
+          <span id="headerStudentBadge">Explorer</span>
+          <span class="text-teal-600 underline ml-0.5">Edit 修改</span>
+        </button>
+      </div>
+
+      <!-- 4 Bilingual Stage Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-1.5 flex-wrap" aria-label="Adventure Stages">
+        <button id="nav-stage1" onclick="switchStage(1, this)"
+          class="btn-3d px-2 sm:px-3 py-1.5 rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center gap-1">
+          <span>🔍</span>
+          <span>1. Clues 身體訊號</span>
+          <span id="badge-s1" class="bg-white/80 text-slate-800 px-1.5 py-0.5 rounded-full text-xs">0/5</span>
+        </button>
+
+        <button id="nav-stage2" onclick="switchStage(2, this)"
+          class="btn-3d px-2 sm:px-3 py-1.5 rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center gap-1">
+          <span>🧰</span>
+          <span>2. Tools 百寶箱</span>
+          <span id="badge-s2" class="bg-white/80 text-slate-800 px-1.5 py-0.5 rounded-full text-xs">0/3</span>
+        </button>
+
+        <button id="nav-stage3" onclick="switchStage(3, this)"
+          class="btn-3d px-2 sm:px-3 py-1.5 rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center gap-1">
+          <span>💬</span>
+          <span>3. Choices 冷靜選擇</span>
+          <span id="badge-s3" class="bg-white/80 text-slate-800 px-1.5 py-0.5 rounded-full text-xs">0/5</span>
+        </button>
+
+        <button id="nav-stage4" onclick="switchStage(4, this)"
+          class="btn-3d px-2 sm:px-3 py-1.5 rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center gap-1">
+          <span>🎭</span>
+          <span>4. Role-Play 角色扮演</span>
+          <span id="badge-s4" class="bg-white/80 text-slate-800 px-1.5 py-0.5 rounded-full text-xs">0/4</span>
+        </button>
+      </nav>
+
+      <!-- Instant Tap-to-Speak Language Mode Selector (一點就轉語音) -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="inline-flex items-center bg-sky-50 p-1 rounded-2xl border-2 border-sky-300 shadow-inner" role="group" aria-label="Tap-to-Speak Language Mode 一點就轉語音模式">
+          <button id="voiceMode-bilingual" onclick="setVoiceMode('bilingual', this)"
+            class="px-2 sm:px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm bg-sky-500 text-white shadow-sm transition">
+            🔄 雙語連讀
+          </button>
+          <button id="voiceMode-en" onclick="setVoiceMode('en', this)"
+            class="px-2 sm:px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm text-slate-700 hover:bg-sky-100 transition">
+            🇬🇧 英文
+          </button>
+          <button id="voiceMode-zh" onclick="setVoiceMode('zh', this)"
+            class="px-2 sm:px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm text-slate-700 hover:bg-sky-100 transition">
+            🇭🇰 粵語
+          </button>
+        </div>
+
+        <button onclick="replayCurrentTap(this)" title="Repeat Last Prompt 重聽語音"
+          class="btn-3d bg-teal-500 hover:bg-teal-600 text-white font-display font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl border-2 border-teal-700 flex items-center gap-1">
+          <span>🔊</span>
+          <span class="hidden sm:inline">重聽</span>
+        </button>
+
+        <button onclick="triggerCalmHeroAward(this)" title="View Certificate 查看證書"
+          class="btn-3d bg-amber-300 hover:bg-amber-400 text-amber-950 font-display font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl border-2 border-amber-500 flex items-center gap-1">
+          <span>🏅</span>
+        </button>
+
+        <button id="muteBtn" onclick="toggleMute()" aria-label="Mute or Unmute 靜音開關"
+          class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl border-2 border-slate-300">
+          🔔
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Responsive Two-Column Layout -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+    
+    <!-- Left Sidebar: Animated Volcano & Bilingual Calm Thermometer Mascot -->
+    <aside id="leftSidebarCard" onclick="speakMascotStatus(this)" title="Tap Volcano to hear status 點擊火山聽冷靜狀態"
+      class="cursor-pointer lg:col-span-4 bg-white/95 rounded-[2rem] border-4 border-amber-300 shadow-lg p-4 flex flex-row lg:flex-col items-center justify-between gap-3 transition-colors">
+      <div class="text-center lg:w-full">
+        <span id="sidebarModeBanner" class="inline-block bg-amber-100 text-amber-900 font-display font-bold text-xs px-3 py-0.5 rounded-full mb-1">
+          🏠 HOME TASK 功課練習 🔊
+        </span>
+        <div id="sidebarMeterOwner" class="font-display font-extrabold text-xs sm:text-sm text-slate-600 tracking-wide">
+          EXPLORER'S CALM METER • 冷靜指數
+        </div>
+        <h2 id="volcanoStatusTitle" class="font-display font-bold text-lg sm:text-xl text-rose-600 leading-snug">
+          Hot & Rumbling!<br><span class="text-base sm:text-lg">火山快爆發了！</span>
+        </h2>
+      </div>
+
+      <!-- Dynamic SVG Volcano Mascot -->
+      <div id="volcanoMascotBox" class="w-32 sm:w-44 lg:w-56 shrink-0 flex items-center justify-center">
+        <!-- Rendered dynamically by renderVolcanoMascot() -->
+      </div>
+
+      <!-- Temperature Progress Bar & Stars -->
+      <div class="flex-1 lg:w-full flex flex-col justify-center gap-2.5">
+        <div class="bg-slate-100 rounded-2xl p-3 border-2 border-slate-200">
+          <div class="flex justify-between text-[11px] sm:text-xs font-extrabold mb-1 leading-tight text-center">
+            <span class="text-rose-600">🔥 100° Hot<br>非常生氣</span>
+            <span class="text-amber-600">🌤️ 50° Warm<br>有點生氣</span>
+            <span class="text-teal-600">❄️ 0° Calm<br>平靜放鬆</span>
+          </div>
+          <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden border-2 border-slate-300">
+            <div id="calmMeterBar" class="h-full transition-all duration-700 rounded-full bg-rose-500" style="width: 15%;"></div>
+          </div>
+          <p id="volcanoAdviceText" class="text-xs sm:text-sm font-bold text-slate-600 mt-2 text-center leading-snug">
+            Let's find body clues and cool down!<br>一起找出身體訊號，幫火山降溫！
+          </p>
+        </div>
+
+        <!-- Earned Stars Display -->
+        <div class="flex items-center justify-center gap-2 bg-amber-50 border-2 border-amber-200 rounded-2xl py-2 px-3">
+          <span class="font-display font-bold text-xs sm:text-sm text-amber-900">Calm Stars 冷靜星星:</span>
+          <span id="starCountDisplay" class="font-display font-bold text-lg sm:text-xl text-amber-600">⭐ 0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Activity Area -->
+    <section id="stageWorkspace" class="lg:col-span-8 bg-white/95 rounded-[2rem] border-4 border-amber-200 shadow-lg p-4 sm:p-6 flex flex-col justify-between transition-colors">
+      <!-- Populated by JS -->
+    </section>
+
+  </main>
+
+  <!-- Gentle Bottom Bilingual Coaching Toast -->
+  <div id="coachingToast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden w-[94%] max-w-2xl pointer-events-none">
+    <div id="coachingToastBox" class="rounded-2xl px-5 py-3 text-center font-display font-bold text-sm sm:text-lg shadow-xl border-4 leading-snug"></div>
+  </div>
+
+  <!-- Bilingual Home Task / Classwork Completion Certificate Modal -->
+  <div id="heroModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#FFFDF7] rounded-[2.5rem] border-8 border-double border-teal-500 shadow-2xl p-6 sm:p-8 max-w-xl w-full text-center relative my-auto">
+      <div class="flex justify-center gap-3 text-4xl sm:text-5xl mb-2">
+        <span class="star-pop">⭐</span>
+        <span class="star-pop" style="animation-delay:0.15s">🏅</span>
+        <span class="star-pop" style="animation-delay:0.3s">⭐</span>
+      </div>
+      <span id="certModeBadge" class="inline-block bg-amber-100 text-amber-900 font-display font-bold text-xs sm:text-sm px-4 py-1 rounded-full mb-1">
+        🏠 HOME TASK 家課完成證書
+      </span>
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-teal-800 mb-0.5">Calm Hero Award • 冷靜小英雄證書</h2>
+      <p class="text-xs sm:text-sm font-bold text-slate-500 mb-3">
+        This certificate is proudly awarded to 茲頒發予：
+      </p>
+
+      <!-- Personalized Student Name Box -->
+      <div class="bg-white border-3 border-amber-300 rounded-2xl py-3 px-4 mb-4 shadow-inner">
+        <div id="certStudentName" class="font-display text-2xl sm:text-4xl font-bold text-amber-600 tracking-wide">
+          Student Name
+        </div>
+        <div id="certClassDate" class="text-xs sm:text-sm font-extrabold text-slate-500 mt-1">
+          Date 日期: Dec 2, 2026
+        </div>
+      </div>
+
+      <!-- Bilingual Summary Metrics -->
+      <div class="grid grid-cols-3 gap-2.5 mb-4 text-left">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-extrabold text-amber-800">Calm Stars 冷靜星星</div>
+          <div id="heroStarSummary" class="font-display font-bold text-lg sm:text-xl text-amber-600 mt-0.5">
+            ⭐ 0
+          </div>
+        </div>
+        <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-extrabold text-teal-800">Cool Tools 冷靜工具</div>
+          <div id="certToolsSummary" class="font-display font-bold text-sm sm:text-base text-teal-900 mt-0.5">
+            ✅ 0 / 3 Tools
+          </div>
+        </div>
+        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-extrabold text-purple-800">Role-Plays 角色扮演</div>
+          <div id="certRolePlaySummary" class="font-display font-bold text-sm sm:text-base text-purple-900 mt-0.5">
+            🎭 0 / 3 Done
+          </div>
+        </div>
+      </div>
+
+      <!-- Parent / Teacher Bilingual Check-off Box -->
+      <div class="bg-sky-50 border-2 border-dashed border-sky-300 rounded-2xl p-3 mb-5 flex items-center justify-between gap-2 text-left">
+        <div>
+          <div id="certSignOffTitle" class="font-display font-bold text-xs sm:text-sm text-sky-950">
+            Parent / Guardian Check-Off 家長簽署欄：
+          </div>
+          <div id="certSignOffHint" class="text-xs font-bold text-slate-600">
+            Take a screenshot or print to share • 請截圖或列印與老師分享！
+          </div>
+        </div>
+        <span class="bg-white border-2 border-sky-400 text-sky-800 font-display font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl shrink-0">
+          ✓ Completed 已完成
+        </span>
+      </div>
+
+      <!-- Action Buttons (Hidden when printing) -->
+      <div class="no-print flex flex-wrap gap-2.5 justify-center">
+        <button onclick="window.print()"
+          class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-display font-bold text-sm sm:text-base px-4 py-3 rounded-2xl border-2 border-amber-600 flex items-center gap-1.5">
+          <span>🖨️</span>
+          <span>Print / Save 列印儲存</span>
+        </button>
+        <button onclick="closeHeroModal()"
+          class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-sm sm:text-base px-4 py-3 rounded-2xl border-2 border-sky-700">
+          Keep Exploring 繼續探索
+        </button>
+        <button onclick="restartAdventure()"
+          class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-sm sm:text-base px-4 py-3 rounded-2xl border-2 border-emerald-700">
+          🔄 Play Again 再玩一次
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INSTANT TAP-TO-SPEAK ENGINE ("一點就轉語音" • EN + CANTONESE / ZH-HK)
+    // =========================================================================
+    let isMuted = false;
+    let voiceMode = 'bilingual'; // 'bilingual' | 'en' | 'zh'
+    let audioCtx = null;
+    let englishVoice = null;
+    let chineseVoice = null;
+    let currentPromptEn = "";
+    let currentPromptZh = "";
+    let activeSpeakingEl = null;
+    let activeSpeakingTimer = null;
+
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      englishVoice =
+        voices.find(v => v.lang === 'en-US' && v.name.includes('Samantha')) ||
+        voices.find(v => v.lang === 'en-GB') ||
+        voices.find(v => v.lang === 'en-US') ||
+        voices.find(v => v.lang.toLowerCase().startsWith('en'));
+
+      chineseVoice =
+        voices.find(v => v.lang === 'zh-HK') ||
+        voices.find(v => v.lang.toLowerCase().includes('hk')) ||
+        voices.find(v => v.lang.toLowerCase().includes('yue')) ||
+        voices.find(v => v.lang === 'zh-TW') ||
+        voices.find(v => v.lang.toLowerCase().startsWith('zh'));
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Unlock speechSynthesis & AudioContext on very first user touch anywhere
+    function unlockSpeechOnFirstGesture() {
+      ensureAudio();
+      if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+    }
+    document.addEventListener('pointerdown', unlockSpeechOnFirstGesture, { once: true });
+
+    function highlightSpeakingElement(el) {
+      if (activeSpeakingEl) {
+        activeSpeakingEl.classList.remove('speaking-active');
+        activeSpeakingEl = null;
+      }
+      clearTimeout(activeSpeakingTimer);
+      if (el && el.classList) {
+        activeSpeakingEl = el;
+        el.classList.add('speaking-active');
+        activeSpeakingTimer = setTimeout(() => {
+          if (activeSpeakingEl) {
+            activeSpeakingEl.classList.remove('speaking-active');
+            activeSpeakingEl = null;
+          }
+        }, 3200);
+      }
+    }
+
+    function clearSpeakingHighlight() {
+      clearTimeout(activeSpeakingTimer);
+      if (activeSpeakingEl) {
+        activeSpeakingEl.classList.remove('speaking-active');
+        activeSpeakingEl = null;
+      }
+    }
+
+    function setVoiceMode(mode, btnEl) {
+      ensureAudio();
+      playSoftSound('chime');
+      voiceMode = mode;
+      ['bilingual', 'en', 'zh'].forEach(m => {
+        const b = document.getElementById(`voiceMode-${m}`);
+        if (!b) return;
+        if (m === mode) {
+          b.className = 'px-2 sm:px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm bg-sky-500 text-white shadow-sm transition';
+        } else {
+          b.className = 'px-2 sm:px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm text-slate-700 hover:bg-sky-100 transition';
+        }
+      });
+
+      if (mode === 'bilingual') {
+        speakTap('Bilingual mode: English and Cantonese!', '雙語連讀模式：英文加粵語！', btnEl);
+      } else if (mode === 'en') {
+        speakTap('English voice mode!', '英文語音模式！', btnEl);
+      } else {
+        speakTap('Cantonese voice mode!', '粵語一點即讀模式！', btnEl);
+      }
+    }
+
+    // Core "一點就轉語音" (Tap-to-Speak) Function
+    function speakTap(enText, zhText, el = null, saveAsCurrent = false) {
+      ensureAudio();
+      if (saveAsCurrent) {
+        currentPromptEn = enText || '';
+        currentPromptZh = zhText || '';
+      }
+      highlightSpeakingElement(el);
+
+      if (isMuted || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+
+        const playEn = (voiceMode === 'bilingual' || voiceMode === 'en') && enText;
+        const playZh = (voiceMode === 'bilingual' || voiceMode === 'zh') && zhText;
+
+        let lastUtter = null;
+
+        if (playEn) {
+          const uEn = new SpeechSynthesisUtterance(enText);
+          uEn.lang = 'en-US';
+          if (englishVoice) uEn.voice = englishVoice;
+          uEn.rate = 0.92;
+          uEn.pitch = 1.06;
+          lastUtter = uEn;
+          window.speechSynthesis.speak(uEn);
+        }
+
+        if (playZh) {
+          const uZh = new SpeechSynthesisUtterance(zhText);
+          uZh.lang = 'zh-HK';
+          if (chineseVoice) uZh.voice = chineseVoice;
+          uZh.rate = 0.94;
+          uZh.pitch = 1.05;
+          lastUtter = uZh;
+          window.speechSynthesis.speak(uZh);
+        }
+
+        if (lastUtter) {
+          lastUtter.onend = () => clearSpeakingHighlight();
+          lastUtter.onerror = () => clearSpeakingHighlight();
+        }
+      } catch (e) {
+        console.warn('Tap-to-speak error:', e);
+      }
+    }
+
+    function replayCurrentTap(btnEl) {
+      playSoftSound('chime');
+      speakTap(currentPromptEn, currentPromptZh, btnEl, false);
+    }
+
+    function speakMascotStatus(el) {
+      const name = getDisplayName();
+      const calmPct = getCalmPercentage();
+      if (calmPct >= 70) {
+        speakTap(
+          `${name}'s volcano is Cool and Calm! You earned ${state.stars} Calm Stars!`,
+          `${name} 的火山平靜又放鬆！你已經獲得 ${state.stars} 顆冷靜星星！`,
+          el
+        );
+      } else if (calmPct >= 35) {
+        speakTap(
+          `${name}'s volcano is Warming Down! You earned ${state.stars} Calm Stars!`,
+          `${name} 的火山正在冷靜降溫中！你已經獲得 ${state.stars} 顆冷靜星星！`,
+          el
+        );
+      } else {
+        speakTap(
+          `${name}'s volcano is Hot and Rumbling! Let's cool it down together!`,
+          `${name} 的火山快爆發了！一起找出身體訊號幫火山降溫吧！`,
+          el
+        );
+      }
+    }
+
+    function speakEn(text, saveAsCurrent = false, el = null) {
+      if (saveAsCurrent) currentPromptEn = text;
+      highlightSpeakingElement(el);
+      if (isMuted || !('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        if (englishVoice) utter.voice = englishVoice;
+        utter.rate = 0.90;
+        utter.pitch = 1.06;
+        utter.onend = () => clearSpeakingHighlight();
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn('English TTS unavailable:', e);
+      }
+    }
+
+    function speakZh(text, saveAsCurrent = false, el = null) {
+      if (saveAsCurrent) currentPromptZh = text;
+      highlightSpeakingElement(el);
+      if (isMuted || !('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-HK';
+        if (chineseVoice) utter.voice = chineseVoice;
+        utter.rate = 0.92;
+        utter.pitch = 1.05;
+        utter.onend = () => clearSpeakingHighlight();
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn('Chinese TTS unavailable:', e);
+      }
+    }
+
+    function speakBilingual(enText, zhText, saveAsCurrent = false, el = null) {
+      speakTap(enText, zhText, el, saveAsCurrent);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteBtn').textContent = isMuted ? '🔇' : '🔔';
+      if (isMuted && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        clearSpeakingHighlight();
+      } else {
+        playSoftSound('chime');
+      }
+    }
+
+    function playSoftSound(type) {
+      if (isMuted) return;
+      ensureAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      if (type === 'chime') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+        gain.gain.setValueAtTime(0.10, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === 'bell') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.11, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.35);
+        });
+      } else if (type === 'gentle_nudge') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(310, now);
+        osc.frequency.linearRampToValueAtTime(260, now + 0.22);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } else if (type === 'breath_in') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(261.63, now);
+        osc.frequency.linearRampToValueAtTime(392.0, now + 3.8);
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.09, now + 2.0);
+        gain.gain.linearRampToValueAtTime(0.01, now + 3.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 3.9);
+      } else if (type === 'breath_out') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(392.0, now);
+        osc.frequency.linearRampToValueAtTime(261.63, now + 3.8);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.linearRampToValueAtTime(0.005, now + 3.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 3.9);
+      }
+    }
+
+    let toastTimer = null;
+    function showCoachingToast(enMsg, zhMsg, positive = true) {
+      const toast = document.getElementById('coachingToast');
+      const box = document.getElementById('coachingToastBox');
+      box.innerHTML = `<div>${enMsg}</div><div class="text-xs sm:text-base opacity-90 mt-0.5">${zhMsg}</div>`;
+      box.className = positive
+        ? 'rounded-2xl px-5 py-3 text-center font-display font-bold text-sm sm:text-lg shadow-xl border-4 bg-teal-100 border-teal-400 text-teal-950 leading-snug'
+        : 'rounded-2xl px-5 py-3 text-center font-display font-bold text-sm sm:text-lg shadow-xl border-4 bg-amber-100 border-amber-400 text-amber-950 leading-snug';
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
+    }
+
+    function launchConfetti() {
+      const colors = ['#14B8A6', '#38BDF8', '#FACC15', '#FB7185', '#A78BFA', '#34D399'];
+      for (let i = 0; i < 45; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+        el.style.animationDelay = (Math.random() * 0.5) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4600);
+      }
+    }
+
+    // =========================================================================
+    // 2. BILINGUAL QUESTION BANKS: HOME TASK (家課) VS. CLASSWORK (課堂活動)
+    // =========================================================================
+    const BODY_CLUES = [
+      {
+        id: 'brows', x: 100, y: 42,
+        titleEn: 'Frowning Brows', titleZh: '皺眉頭',
+        descEn: 'My eyebrows pull down tight when I feel frustrated.',
+        descZh: '當我覺得煩躁或生氣時，眉毛會緊緊皺在一起。'
+      },
+      {
+        id: 'cheeks', x: 75, y: 62,
+        titleEn: 'Hot Red Cheeks', titleZh: '臉頰發熱',
+        descEn: 'My face feels warm and turns red like a volcano!',
+        descZh: '我的臉頰會感覺熱熱的，像火山一樣紅紅的！'
+      },
+      {
+        id: 'shoulders', x: 60, y: 92,
+        titleEn: 'Tense Shoulders', titleZh: '肩膀緊繃',
+        descEn: 'My shoulders lift up tight and stiff.',
+        descZh: '我的肩膀會向上聳起，感覺緊緊硬硬的。'
+      },
+      {
+        id: 'heart', x: 112, y: 108,
+        titleEn: 'Fast Heartbeat', titleZh: '心跳加速',
+        descEn: 'My heart beats thump-thump very fast!',
+        descZh: '我的心臟會「卜通、卜通」跳得非常快！'
+      },
+      {
+        id: 'fists', x: 52, y: 142,
+        titleEn: 'Clenched Fists', titleZh: '握緊拳頭',
+        descEn: 'My hands squeeze into tight fists.',
+        descZh: '我的雙手會用力握成緊緊的拳頭。'
+      }
+    ];
+
+    const QUESTION_BANKS = {
+      'Home Task': {
+        s1Triggers: [
+          {
+            textEn: "Mom or Dad says it is time to turn off the tablet or TV.",
+            textZh: "爸爸或媽媽說時間到了，要關掉平板電腦或電視。",
+            icon: "📱",
+            level: "getting_mad",
+            fbEn: "Good detective work! Stopping screen time at home often makes our volcano warm up.",
+            fbZh: "觀察得好仔細！在家要關掉螢幕時，火山常常會開始變熱。"
+          },
+          {
+            textEn: "Your younger brother or sister grabs your toy without asking!",
+            textZh: "弟弟或妹妹沒有先問你，就直接搶走你的玩具！",
+            icon: "🧸",
+            level: "super_mad",
+            fbEn: "Spot on! When a sibling takes our toy at home, our volcano can get Volcano Hot.",
+            fbZh: "答對了！在家裡玩具被搶走時，我們的火山很容易變得非常生氣。"
+          },
+          {
+            textEn: "You get stuck on a tricky homework question at the dining table.",
+            textZh: "在飯桌做功課時，遇到一道很難的題目卡住了。",
+            icon: "📝",
+            level: "super_mad",
+            fbEn: "Yes! Hard homework can make our volcano feel Volcano Hot—noticing it helps us ask for help.",
+            fbZh: "沒錯！遇到困難的功課會令火山變得很熱，發現這個訊號就能冷靜求助。"
+          },
+          {
+            textEn: "You have to stop playing and get ready for dinner or bedtime.",
+            textZh: "正玩得開心的時候，要停下來準備吃晚飯或睡覺。",
+            icon: "🌙",
+            level: "getting_mad",
+            fbEn: "That's right! Stopping a fun game for bedtime or dinner can feel frustrating.",
+            fbZh: "說得對！要結束好玩的遊戲去吃飯或睡覺，心裡會有點生氣或失落。"
+          },
+          {
+            textEn: "You finish your home task early and get to choose a bedtime story!",
+            textZh: "你提早完成了功課練習，可以自己選一本睡前故事書！",
+            icon: "📖",
+            level: "calm",
+            fbEn: "Awesome! Finishing your home task and reading a story keeps your volcano Cool and Calm!",
+            fbZh: "太棒了！完成功課並選一本好書，會讓你的火山保持平靜又開心！"
+          }
+        ],
+        s3Choices: [
+          {
+            titleEn: "Sibling knocks over your tall block tower",
+            titleZh: "弟妹撞倒了你砌好的高積木塔",
+            icon: "🧱",
+            descEn: "Your little brother or sister runs past in the living room and knocks down your blocks.",
+            descZh: "弟弟或妹妹在客廳跑過，不小心撞倒了你辛苦砌好的積木塔。",
+            tools: [
+              { textEn: "Take 3 deep dragon breaths & unclench fists", textZh: "做 3 次噴火龍深呼吸，鬆開拳頭", icon: "🐉", correct: true },
+              { textEn: "Push your sibling and shout loudly", textZh: "用力推弟妹並大聲吼叫", icon: "🙅", correct: false }
+            ],
+            words: [
+              { textEn: '"I feel sad my tower fell. Please watch out or help me rebuild."', textZh: "「積木塔倒了，我覺得很難過。請小心一點，或者幫我一起重新砌好嗎？」", correct: true },
+              { textEn: '"You ruined everything! Go away!"', textZh: "「你弄壞了所有東西！走開！」", correct: false }
+            ]
+          },
+          {
+            titleEn: "Parent asks you to pause your video game for dinner",
+            titleZh: "爸媽請你暫停電子遊戲去吃晚飯",
+            icon: "🍽️",
+            descEn: "You are right in the middle of a level when Mom or Dad calls you to eat.",
+            descZh: "你正玩到遊戲關卡一半，爸爸或媽媽叫你出來吃晚飯。",
+            tools: [
+              { textEn: "Count slowly to 10 & relax your shoulders", textZh: "慢慢數到 10，放鬆肩膀", icon: "🌟", correct: true },
+              { textEn: "Throw the game controller onto the floor", textZh: "把遊戲手掣摔在地上", icon: "💥", correct: false }
+            ],
+            words: [
+              { textEn: '"I feel upset to stop now. Can I save my game and come right away?"', textZh: "「現在要停下來我覺得有點失望。我可以先儲存進度，馬上過來吃飯嗎？」", correct: true },
+              { textEn: '"No! I am not eating dinner!"', textZh: "「不要！我不吃晚飯了！」", correct: false }
+            ]
+          },
+          {
+            titleEn: "Tricky math homework makes you want to crumple the paper",
+            titleZh: "數學功課太難，你想把工作紙揉成一團",
+            icon: "📚",
+            descEn: "You erased your answer three times and your cheeks feel hot.",
+            descZh: "你用擦膠擦了三次答案，臉頰開始覺得熱熱的。",
+            tools: [
+              { textEn: "Pause for 4-4-4 breathing & sip cool water", textZh: "停下來做 4-4-4 呼吸法，喝一口溫水", icon: "🥤", correct: true },
+              { textEn: "Crumple the worksheet into a ball", textZh: "把功課工作紙揉成紙團", icon: "📄", correct: false }
+            ],
+            words: [
+              { textEn: '"I feel frustrated with this math problem. Can you help me, please?"', textZh: "「這道數學題令我覺得很煩躁。請問你可以教我嗎？」", correct: true },
+              { textEn: '"Homework is dumb! I quit!"', textZh: "「功課太討厭了！我不做了！」", correct: false }
+            ]
+          },
+          {
+            titleEn: "Sharing the living room TV remote with family",
+            titleZh: "與家人輪流使用客廳電視遙控器",
+            icon: "📺",
+            descEn: "Your sister or brother wants to watch a different cartoon after school.",
+            descZh: "放學後，哥哥或姐姐想看另一個卡通節目。",
+            tools: [
+              { textEn: "Squeeze a soft couch pillow to let tension out", textZh: "用力抱緊軟枕頭，釋放身體緊張感", icon: "🛋️", correct: true },
+              { textEn: "Snatch the remote and hide it behind your back", textZh: "搶走遙控器並藏在身後", icon: "😠", correct: false }
+            ],
+            words: [
+              { textEn: '"I feel mad when we both want the TV. Can we take turns with a timer?"', textZh: "「當我們都想看電視時，我覺得有點生氣。我們可以用計時器輪流看嗎？」", correct: true },
+              { textEn: '"It’s mine forever! You never get a turn!"', textZh: "「這是我的！永遠都不會輪到你！」", correct: false }
+            ]
+          },
+          {
+            titleEn: "Spilling juice on your drawing at the dining table",
+            titleZh: "在飯桌不小心打翻果汁弄濕了圖畫",
+            icon: "🧃",
+            descEn: "Your elbow bumps your cup and juice splashes onto your picture.",
+            descZh: "你的手肘不小心碰到杯子，果汁濺到了你畫的圖畫上。",
+            tools: [
+              { textEn: "Take 3 slow breaths & ask for paper towels", textZh: "做 3 次慢呼吸，拿紙巾慢慢擦乾", icon: "🧻", correct: true },
+              { textEn: "Slam your hands on the table and cry loudly", textZh: "用力拍打桌子並大哭大叫", icon: "😭", correct: false }
+            ],
+            words: [
+              { textEn: '"I feel sad my picture got wet. Can we wipe it up and draw a new one?"', textZh: "「圖畫弄濕了我覺得很難過。我們可以一起擦乾淨，再畫一張新的嗎？」", correct: true },
+              { textEn: '"Everything is ruined forever!"', textZh: "「所有東西都毀了！」", correct: false }
+            ]
+          }
+        ],
+        s4RolePlays: [
+          {
+            id: 'home-rp-1',
+            titleEn: 'Sharing Toys with Little Brother Leo',
+            titleZh: '與弟弟 Leo 分享玩具車',
+            settingEn: '🏠 Living Room • Home Task',
+            settingZh: '客廳 • 功課練習',
+            partnerNameEn: 'Brother Leo',
+            partnerNameZh: '弟弟 Leo',
+            partnerType: 'brother',
+            partnerLine1En: "Hey! I want the red race car right now! Mine!",
+            partnerLine1Zh: "「喂！我現在就要玩這輛紅色跑車！是我的！」",
+            coolDownPromptEn: "Leo grabbed your red race car! Your fists feel tight. What should you do BEFORE speaking?",
+            coolDownPromptZh: "Leo 搶走了你的紅色跑車！你的拳頭握得好緊。開口說話之前，應該先做什麼？",
+            coolDownOptions: [
+              { textEn: "Take 3 slow dragon breaths & relax hands", textZh: "做 3 次噴火龍慢呼吸，放鬆雙手", icon: "🐉", correct: true },
+              { textEn: "Snatch the car back & yell loudly", textZh: "用力搶回玩具車並大聲叫喊", icon: "💥", correct: false }
+            ],
+            sentenceTiles: {
+              feelings: [
+                { en: 'frustrated', zh: '煩躁' },
+                { en: 'upset', zh: '不開心' },
+                { en: 'mad', zh: '生氣' }
+              ],
+              actions: [
+                { en: 'you take my car', zh: '你直接拿走我的車' },
+                { en: 'we both want the toy', zh: '我們都想玩同一輛車' }
+              ],
+              solutions: [
+                { en: 'take turns with a timer?', zh: '用計時器輪流玩' },
+                { en: 'share the track together?', zh: '一起在軌道上分享玩' }
+              ]
+            },
+            partnerReply2En: "Oh, sorry! I didn't ask first. Let's set a 5-minute timer and share the track!",
+            partnerReply2Zh: "「啊，對不起！我剛才沒有先問你。我們設定 5 分鐘計時器，一起輪流玩吧！」",
+            closingOptions: [
+              { textEn: "Give Leo a friendly thumbs-up & set the timer 👍", textZh: "給 Leo 一個讚好手勢，一起設定計時器 👍", icon: "👍" },
+              { textEn: "Say 'Thank you for sharing!' and smile 😊", textZh: "微笑說「謝謝你跟我分享！」 😊", icon: "😊" }
+            ]
+          },
+          {
+            id: 'home-rp-2',
+            titleEn: 'Screen Time Ending with Mom',
+            titleZh: '媽媽提醒關掉平板電腦',
+            settingEn: '🏠 Family Room • Home Task',
+            settingZh: '家庭活動室 • 功課練習',
+            partnerNameEn: 'Mom',
+            partnerNameZh: '媽媽',
+            partnerType: 'mom',
+            partnerLine1En: "Time is up for the tablet! Please turn it off and wash your hands for dinner.",
+            partnerLine1Zh: "「玩平板電腦的時間到了！請關機並去洗手準備吃晚飯。」",
+            coolDownPromptEn: "You wanted to finish your video! Your face feels hot. How do you cool your volcano first?",
+            coolDownPromptZh: "你還想看完這段影片！臉頰熱熱的。怎樣先幫你的火山降溫？",
+            coolDownOptions: [
+              { textEn: "Count to 10 in your head & drop your shoulders", textZh: "在心裡默數到 10，放下緊繃的肩膀", icon: "🌟", correct: true },
+              { textEn: "Stomp your feet and slam the tablet down", textZh: "用力跺腳並重重摔下平板電腦", icon: "😤", correct: false }
+            ],
+            sentenceTiles: {
+              feelings: [
+                { en: 'disappointed', zh: '失望' },
+                { en: 'upset', zh: '不開心' },
+                { en: 'sad', zh: '難過' }
+              ],
+              actions: [
+                { en: 'screen time stops suddenly', zh: '突然要停止看螢幕' },
+                { en: 'I was finishing my level', zh: '我還差一點就完成關卡' }
+              ],
+              solutions: [
+                { en: 'save my game first, please?', zh: '先讓我儲存遊戲進度' },
+                { en: 'play again tomorrow?', zh: '明天再繼續玩' }
+              ]
+            },
+            partnerReply2En: "Thank you for using calm words! Yes, press save right now and come to the table.",
+            partnerReply2Zh: "「謝謝你用冷靜的語氣說話！好的，你現在先按儲存，然後過來吃飯吧。」",
+            closingOptions: [
+              { textEn: "Press save, turn off the tablet, and wash hands 🧼", textZh: "按儲存、關掉平板電腦，然後去洗手 🧼", icon: "🧼" },
+              { textEn: "Give Mom a happy smile and walk to dinner 🍽️", textZh: "給媽媽一個開心的微笑，走去飯桌 🍽️", icon: "🍽️" }
+            ]
+          },
+          {
+            id: 'home-rp-3',
+            titleEn: 'Asking Dad for Homework Help',
+            titleZh: '請爸爸幫忙解答功課難題',
+            settingEn: '🏠 Dining Table • Home Task',
+            settingZh: '飯桌 • 功課練習',
+            partnerNameEn: 'Dad',
+            partnerNameZh: '爸爸',
+            partnerType: 'dad',
+            partnerLine1En: "How is your home task going? Remember to finish this page before bedtime.",
+            partnerLine1Zh: "「你的功課做得怎樣了？記得在睡覺前完成這一頁喔。」",
+            coolDownPromptEn: "The last question is super tricky and you feel like crying. What do you do first?",
+            coolDownPromptZh: "最後一題非常難，你急得快哭出來了。你應該先做什麼？",
+            coolDownOptions: [
+              { textEn: "Take a sip of water & do 4-4-4 breathing", textZh: "喝一口水，做 4-4-4 深呼吸", icon: "🥤", correct: true },
+              { textEn: "Scribble all over the worksheet", textZh: "在工作紙上亂畫一通", icon: "✏️", correct: false }
+            ],
+            sentenceTiles: {
+              feelings: [
+                { en: 'confused', zh: '困惑' },
+                { en: 'frustrated', zh: '煩躁' },
+                { en: 'stuck', zh: '卡住了' }
+              ],
+              actions: [
+                { en: 'this question is very hard', zh: '這道題目非常困難' },
+                { en: 'I get stuck on my homework', zh: '我做功課遇到困難' }
+              ],
+              solutions: [
+                { en: 'explain step one with me?', zh: '和我一起看看第一步怎樣做' },
+                { en: 'help me check my work?', zh: '幫我一起檢查一下' }
+              ]
+            },
+            partnerReply2En: "I'm proud of you for asking calmly! Let's read the first clue together.",
+            partnerReply2Zh: "「爸爸很欣賞你能冷靜地求助！我們一起來讀一讀第一個提示吧。」",
+            closingOptions: [
+              { textEn: "Give Dad a high-five and try step one together ✋", textZh: "和爸爸擊掌，一起嘗試做第一步 ✋", icon: "✋" },
+              { textEn: "Pick up your pencil calmly and smile ✏️", textZh: "冷靜地拿起鉛筆並微笑 ✏️", icon: "✏️" }
+            ]
+          },
+          {
+            id: 'home-rp-4',
+            titleEn: 'Bedtime Story Choice with Grandma',
+            titleZh: '與婆婆／奶奶商量睡前故事書',
+            settingEn: '🏠 Bedroom • Home Task',
+            settingZh: '睡房 • 功課練習',
+            partnerNameEn: 'Grandma',
+            partnerNameZh: '婆婆',
+            partnerType: 'mom',
+            partnerLine1En: "It's getting late! We only have time for one short story tonight.",
+            partnerLine1Zh: "「時間不早了！今晚我們只有時間講一個短故事喔。」",
+            coolDownPromptEn: "You wanted two long stories! Your cheeks feel warm. How do you cool down first?",
+            coolDownPromptZh: "你本來想聽兩個長故事！臉頰感覺熱熱的。怎樣先幫自己降溫？",
+            coolDownOptions: [
+              { textEn: "Hug your teddy bear & take 3 slow breaths", textZh: "抱抱小熊公仔，做 3 次慢呼吸", icon: "🧸", correct: true },
+              { textEn: "Throw the storybook onto the floor", textZh: "把故事書丟在地上", icon: "💥", correct: false }
+            ],
+            sentenceTiles: {
+              feelings: [
+                { en: 'disappointed', zh: '失望' },
+                { en: 'sad', zh: '難過' },
+                { en: 'upset', zh: '不開心' }
+              ],
+              actions: [
+                { en: 'we only have time for one book', zh: '今晚只夠時間看一本書' },
+                { en: 'I wanted to read two stories', zh: '我想聽兩個故事' }
+              ],
+              solutions: [
+                { en: 'read the second book tomorrow night?', zh: '明天晚上再看第二本故事書' },
+                { en: 'put a bookmark in for tomorrow?', zh: '先夾上書籤明天繼續看' }
+              ]
+            },
+            partnerReply2En: "What a great idea! Let's put a shiny star bookmark on the second book for tomorrow.",
+            partnerReply2Zh: "「真是個好主意！我們在第二本書夾上星星書籤，明天晚上再一起看吧。」",
+            closingOptions: [
+              { textEn: "Place the bookmark gently & snuggle in bed 🌟", textZh: "輕輕夾好書籤，乖乖躺在床上 🌟", icon: "🌟" },
+              { textEn: "Say 'Thank you, Grandma! Goodnight!' 🌙", textZh: "說「謝謝婆婆！晚安！」 🌙", icon: "🌙" }
+            ]
+          }
+        ]
+      },
+
+      'Classwork': {
+        s1Triggers: [
+          {
+            textEn: "Someone cuts in front of you in the lunch or recess line.",
+            textZh: "排隊買午餐或小息排隊時，有人突然插隊站在你前面。",
+            icon: "🚶",
+            level: "super_mad",
+            fbEn: "Good detective work! Line-cutting at school makes many students feel Volcano Hot.",
+            fbZh: "觀察得好仔細！在學校被人插隊時，很多同學的火山都會變得非常生氣。"
+          },
+          {
+            textEn: "You get picked last or lose a PE / playground game.",
+            textZh: "體育課分組時最後才被選中，或者在操場比賽輸了。",
+            icon: "⚽",
+            level: "getting_mad",
+            fbEn: "Spot on! Losing a game at recess can warm up our volcano to Warm.",
+            fbZh: "答對了！小息玩遊戲輸了，會讓我們的火山升溫到有點生氣。"
+          },
+          {
+            textEn: "A classmate accidentally bumps your desk and spills your pencil box.",
+            textZh: "同學不小心撞到你的書桌，把你的鉛筆盒撞翻在地上。",
+            icon: "🖍️",
+            level: "getting_mad",
+            fbEn: "Yes! Even when it is an accident, spilled supplies can make our volcano feel warm.",
+            fbZh: "沒錯！就算對方是不小心的，文具掉滿一地也會讓火山開始變熱。"
+          },
+          {
+            textEn: "The teacher asks you to fix a mistake on your classwork sheet.",
+            textZh: "老師請你改正課堂練習工作紙上寫錯的地方。",
+            icon: "📋",
+            level: "getting_mad",
+            fbEn: "That's right! Fixing mistakes takes patience, and spotting our frustration helps us stay calm.",
+            fbZh: "說得對！改正錯誤需要耐性，發現自己有點煩躁能幫助我們保持冷靜。"
+          },
+          {
+            textEn: "Your group partner shares markers with you and says 'Great drawing!'",
+            textZh: "小組同學把水彩筆分享給你，還稱讚你「畫得真漂亮！」",
+            icon: "🌟",
+            level: "calm",
+            fbEn: "Yes! Kind teamwork in class keeps everyone's volcano Cool and Calm!",
+            fbZh: "沒錯！課堂上友善合作會讓大家的火山都保持平靜又愉快！"
+          }
+        ],
+        s3Choices: [
+          {
+            titleEn: "Classmate takes the last green marker you wanted",
+            titleZh: "同學拿走了最後一支你想用的綠色水彩筆",
+            icon: "🖍️",
+            descEn: "You are coloring a forest in art class and someone grabs the only green marker.",
+            descZh: "視藝課上你正要畫森林，旁邊的同學拿走了唯一一支綠色水彩筆。",
+            tools: [
+              { textEn: "Take 3 deep dragon breaths & relax your hands", textZh: "做 3 次噴火龍深呼吸，放鬆雙手", icon: "🐉", correct: true },
+              { textEn: "Grab the marker out of their hand", textZh: "直接從同學手裡搶走水彩筆", icon: "🙅", correct: false }
+            ],
+            words: [
+              { textEn: '"I feel disappointed because I need green. Can I use it when you finish?"', textZh: "「我需要綠色畫森林，現在沒有我覺得有點失望。你用完後可以借給我嗎？」", correct: true },
+              { textEn: '"Give me that! I saw it first!"', textZh: "「快給我！是我先看到的！」", correct: false }
+            ]
+          },
+          {
+            titleEn: "Losing a group game during recess",
+            titleZh: "小息時小組比賽輸了",
+            icon: "🏀",
+            descEn: "The other team scores the winning point right before the school bell rings.",
+            descZh: "就在上課鐘聲響起前，對方隊伍投進了致勝的一球。",
+            tools: [
+              { textEn: "Count slowly to 10 & shake out tense arms", textZh: "慢慢數到 10，甩一甩緊繃的手臂", icon: "🌟", correct: true },
+              { textEn: "Kick the ball away and yell at your team", textZh: "把球踢飛並對隊友大喊大叫", icon: "💥", correct: false }
+            ],
+            words: [
+              { textEn: '"I feel frustrated we lost, but good game! Can we play again tomorrow?"', textZh: "「輸了比賽我覺得有點不甘心，但大家都打得很好！我們明天再玩一次好嗎？」", correct: true },
+              { textEn: '"You guys cheated! I’m never playing again!"', textZh: "「你們作弊！我再也不跟你們玩了！」", correct: false }
+            ]
+          },
+          {
+            titleEn: "A classmate teases you about your drawing",
+            titleZh: "有同學取笑你的圖畫",
+            icon: "🎨",
+            descEn: "Someone at your table laughs and says your dinosaur looks funny.",
+            descZh: "同桌的同學笑著說你畫的恐龍看起來很奇怪。",
+            tools: [
+              { textEn: "Pause for 4-4-4 breathing & keep your body safe", textZh: "停下來做 4-4-4 呼吸法，保持身體安全", icon: "🌬️", correct: true },
+              { textEn: "Scribble on their paper to get back at them", textZh: "在對方的畫紙上亂塗亂畫報復", icon: "😠", correct: false }
+            ],
+            words: [
+              { textEn: '"I feel hurt when you laugh at my art. Please use kind words."', textZh: "「你取笑我的畫時，我覺得很傷心。請用友善的說話。」", correct: true },
+              { textEn: '"Your drawing is ugly too!"', textZh: "「你畫得也很醜！」", correct: false }
+            ]
+          },
+          {
+            titleEn: "Waiting your turn when the teacher is helping someone else",
+            titleZh: "老師正在指導其他同學，需要舉手輪候",
+            icon: "🙋",
+            descEn: "You have your hand raised in class, and your arm is getting tired.",
+            descZh: "你在課堂上舉起手等老師，手臂開始覺得有點酸。",
+            tools: [
+              { textEn: "Put your hand down gently & squeeze a stress ball", textZh: "輕輕放下手，捏一捏減壓球", icon: "🟡", correct: true },
+              { textEn: "Shout 'Teacher! Help me NOW!' across the room", textZh: "在課室裡大喊「老師！現在立刻幫我！」", icon: "📢", correct: false }
+            ],
+            words: [
+              { textEn: '"I feel impatient waiting, so I will try the next question until you are free."', textZh: "「等待時我覺得有點心急，我先試做下一題，等老師有空再請教你。」", correct: true },
+              { textEn: '"Why do you never help me?!"', textZh: "「為什麼你總是不幫我？！」", correct: false }
+            ]
+          },
+          {
+            titleEn: "Group project partner wants to use a different idea",
+            titleZh: "小組合作時同學想用不同的點子",
+            icon: "🧩",
+            descEn: "You want to build a space rocket poster, but your partner wants an ocean poster.",
+            descZh: "你想畫太空火箭海報，但組員想畫海洋世界海報。",
+            tools: [
+              { textEn: "Take 3 calm breaths & listen with open ears", textZh: "做 3 次冷靜呼吸，用心聆聽同學的想法", icon: "👂", correct: true },
+              { textEn: "Rip the poster paper down the middle", textZh: "把海報紙從中間撕開兩半", icon: "💥", correct: false }
+            ],
+            words: [
+              { textEn: '"I feel upset we disagree. Can we combine space and ocean or vote fairly?"', textZh: "「意見不同時我覺得有點不開心。我們可以把太空和海洋畫在一起，或者公平投票嗎？」", correct: true },
+              { textEn: '"Only my idea counts! Do what I say!"', textZh: "「只有我的主意才算數！聽我的！」", correct: false }
+            ]
+          }
+        ],
+        s4RolePlays: [
+          {
+            id: 'class-rp-1',
+            titleEn: 'Sharing Art Markers with Classmate Maya',
+            titleZh: '與同學 Maya 分享視藝水彩筆',
+            settingEn: '🏫 Art Table • Classwork',
+            settingZh: '視藝桌 • 課堂練習',
+            partnerNameEn: 'Maya',
+            partnerNameZh: '同學 Maya',
+            partnerType: 'classmate_girl',
+            partnerLine1En: "Oops! I took all the blue and green markers for my big rainbow poster!",
+            partnerLine1Zh: "「哎呀！我把所有藍色和綠色的水彩筆都拿去畫彩虹海報了！」",
+            coolDownPromptEn: "You need the green marker for your tree! Your shoulders feel tight. What do you do FIRST?",
+            coolDownPromptZh: "你需要綠色水彩筆畫大樹！你的肩膀好緊繃。你應該「先」做什麼？",
+            coolDownOptions: [
+              { textEn: "Take 3 slow dragon breaths & relax shoulders", textZh: "做 3 次噴火龍慢呼吸，放鬆肩膀", icon: "🐉", correct: true },
+              { textEn: "Dump out Maya's pencil cup on the desk", textZh: "把 Maya 的筆筒倒在桌子上", icon: "💥", correct: false }
+            ],
+            sentenceTiles: {
+              feelings: [
+                { en: 'frustrated', zh: '煩躁' },
+                { en: 'disappointed', zh: '失望' },
+                { en: 'upset', zh: '不開心' }
+              ],
+              actions: [
+                { en: 'all the green markers are taken', zh: '所有綠色筆都被拿走了' },
+                { en: 'I need green for my tree', zh: '我需要綠色來畫大樹' }
+              ],
+              solutions: [
+                { en: 'share the green marker with me?', zh: '和我一起分享綠色水彩筆' },
+                { en: 'trade colors for two minutes?', zh: '交換顏色用兩分鐘' }
+              ]
+            },
+            partnerReply2En: "Oh, I didn't notice you needed it! Here is the green marker—let's share!",
+            partnerReply2Zh: "「啊，我沒留意到你需要用！這支綠色水彩筆給你，我們一起分享吧！」",
+            closingOptions: [
+              { textEn: "Say 'Thanks Maya!' and give a friendly thumbs-up 👍", textZh: "說「謝謝 Maya！」並給她一個讚好手勢 👍", icon: "👍" },
+              { textEn: "Offer Maya your yellow marker to share too 🖍️", textZh: "把你的黃色水彩筆也分享給 Maya 🖍️", icon: "🖍️" }
+            ]
+          },
+          {
+            id: 'class-rp-2',
+            titleEn: 'Asking Teacher Ms. Chan for a Calm Break',
+            titleZh: '向陳老師申請到冷靜角休息',
+            settingEn: '🏫 Classroom • Classwork',
+            settingZh: '課室 • 課堂練習',
+            partnerNameEn: 'Ms. Chan',
+            partnerNameZh: '陳老師',
+            partnerType: 'teacher',
+            partnerLine1En: "The classroom is getting a bit noisy during group work. How are you feeling?",
+            partnerLine1Zh: "「小組討論時課室變得有點吵鬧。你現在感覺怎樣？」",
+            coolDownPromptEn: "The loud noise makes your heart beat fast and your ears hurt. How do you cool down first?",
+            coolDownPromptZh: "吵鬧聲讓你心跳加速、耳朵不舒服。怎樣先幫自己降溫？",
+            coolDownOptions: [
+              { textEn: "Cover your ears gently & do 4-4-4 breathing", textZh: "輕輕掩住耳朵，做 4-4-4 深呼吸", icon: "🌬️", correct: true },
+              { textEn: "Put your hands over your face and scream", textZh: "雙手遮住臉大聲尖叫", icon: "😫", correct: false }
+            ],
+            sentenceTiles: {
+              feelings: [
+                { en: 'overwhelmed', zh: '受不了／太吵' },
+                { en: 'stressed', zh: '緊張' },
+                { en: 'frustrated', zh: '煩躁' }
+              ],
+              actions: [
+                { en: 'the room is very loud', zh: '課室聲音非常大' },
+                { en: 'my volcano is getting hot', zh: '我的火山開始變熱' }
+              ],
+              solutions: [
+                { en: 'use the calm corner for 3 minutes?', zh: '去冷靜角休息 3 分鐘' },
+                { en: 'wear quiet headphones, please?', zh: '戴上隔音耳罩' }
+              ]
+            },
+            partnerReply2En: "Thank you for telling me so clearly! Yes, go take 3 calm minutes in the quiet corner.",
+            partnerReply2Zh: "「謝謝你這麼清楚地告訴老師！好的，去冷靜角安靜休息 3 分鐘吧。」",
+            closingOptions: [
+              { textEn: "Walk quietly to the calm corner and breathe 🌿", textZh: "輕步走到冷靜角慢慢深呼吸 🌿", icon: "🌿" },
+              { textEn: "Nod and say 'Thank you, Ms. Chan!' 😊", textZh: "點點頭說「謝謝陳老師！」 😊", icon: "😊" }
+            ]
+          },
+          {
+            id: 'class-rp-3',
+            titleEn: 'Line-Cutting on the Playground with Alex',
+            titleZh: '在操場滑梯與同學 Alex 溝通排隊',
+            settingEn: '🏫 Playground Slide • Classwork',
+            settingZh: '操場滑梯 • 課堂練習',
+            partnerNameEn: 'Alex',
+            partnerNameZh: '同學 Alex',
+            partnerType: 'classmate_boy',
+            partnerLine1En: "Move over! I'm going down the big slide before you!",
+            partnerLine1Zh: "「讓開！我要比你先溜大滑梯！」",
+            coolDownPromptEn: "Alex stepped right in front of you in line! Your fists clench up. What do you do first?",
+            coolDownPromptZh: "Alex 直接插隊站在你前面！你的拳頭握緊了。你應該先做什麼？",
+            coolDownOptions: [
+              { textEn: "Count slowly to 10 & keep hands by your sides", textZh: "慢慢數到 10，雙手垂放在身體兩側", icon: "🌟", correct: true },
+              { textEn: "Push Alex out of the slide line", textZh: "把 Alex 推出滑梯隊伍外", icon: "🙅", correct: false }
+            ],
+            sentenceTiles: {
+              feelings: [
+                { en: 'mad', zh: '生氣' },
+                { en: 'upset', zh: '不開心' },
+                { en: 'angry', zh: '憤怒' }
+              ],
+              actions: [
+                { en: 'someone cuts in front of me', zh: '有人插隊站在我前面' },
+                { en: 'I was waiting my turn in line', zh: '我正在排隊輪候' }
+              ],
+              solutions: [
+                { en: 'go to the back of the line?', zh: '請你排到隊伍後面' },
+                { en: 'take turns fairly?', zh: '大家公平地輪流玩' }
+              ]
+            },
+            partnerReply2En: "My bad! You were here first. Go ahead—I'll wait behind you.",
+            partnerReply2Zh: "「抱歉！是你先排在這裡的。你先請——我在你後面等。」",
+            closingOptions: [
+              { textEn: "Say 'Thanks for being fair, Alex!' and slide down 🛝", textZh: "說「謝謝你遵守規則，Alex！」然後溜滑梯 🛝", icon: "🛝" },
+              { textEn: "Give Alex a friendly wave after your turn 👋", textZh: "溜完後友善地向 Alex 揮揮手 👋", icon: "👋" }
+            ]
+          },
+          {
+            id: 'class-rp-4',
+            titleEn: 'Accidental Book Spill with Partner Chloe',
+            titleZh: '同桌 Chloe 不小心撞翻了課本',
+            settingEn: '🏫 Classroom Desk • Classwork',
+            settingZh: '課室書桌 • 課堂練習',
+            partnerNameEn: 'Chloe',
+            partnerNameZh: '同學 Chloe',
+            partnerType: 'classmate_girl',
+            partnerLine1En: "Oh no! My backpack bumped your desk and knocked your books onto the floor!",
+            partnerLine1Zh: "「哎呀！我的書包撞到你的書桌，把你的課本撞掉在地上了！」",
+            coolDownPromptEn: "Your books and pencils fell everywhere! Your heart beats fast. What do you do first?",
+            coolDownPromptZh: "你的課本和鉛筆掉滿一地！心跳加速。你應該先做什麼？",
+            coolDownOptions: [
+              { textEn: "Take 3 deep breaths & remind yourself it was an accident", textZh: "做 3 次深呼吸，提醒自己對方是不小心的", icon: "🌬️", correct: true },
+              { textEn: "Kick Chloe's backpack across the aisle", textZh: "把 Chloe 的書包踢到走道另一邊", icon: "💥", correct: false }
+            ],
+            sentenceTiles: {
+              feelings: [
+                { en: 'surprised', zh: '嚇了一跳' },
+                { en: 'upset', zh: '不開心' },
+                { en: 'frustrated', zh: '煩躁' }
+              ],
+              actions: [
+                { en: 'my books fall on the floor', zh: '我的課本掉在地上' },
+                { en: 'my desk gets bumped', zh: '我的書桌被撞到' }
+              ],
+              solutions: [
+                { en: 'pick them up together?', zh: '我們一起把書撿起來' },
+                { en: 'help me sort my pencils?', zh: '幫我一起收拾鉛筆' }
+              ]
+            },
+            partnerReply2En: "Of course! I'm really sorry. Let's pick up all your books and pencils together!",
+            partnerReply2Zh: "「當然可以！真的很對不起。我們一起把所有課本和鉛筆撿起來吧！」",
+            closingOptions: [
+              { textEn: "Say 'It's okay, thanks for helping!' and smile 😊", textZh: "說「沒關係，謝謝你幫忙！」並微笑 😊", icon: "😊" },
+              { textEn: "Give Chloe a friendly high-five after tidying up ✋", textZh: "收拾整齊後和 Chloe 擊掌 ✋", icon: "✋" }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. STUDENT PROFILE & SEPARATE MODE STATE MANAGEMENT
+    // =========================================================================
+    function createEmptyModeProgress() {
+      return {
+        s1ScenarioIdx: 0,
+        s1CompletedScenarios: new Set(),
+        s3ScenarioIdx: 0,
+        s3Step: 'tool', // 'tool' | 'words' | 'done'
+        s3CompletedScenarios: new Set(),
+        s4RolePlayIdx: 0,
+        s4Turn: 1, // 1: cool down | 2: build I-statement | 3: resolution
+        selectedFeeling: null,
+        selectedAction: null,
+        selectedSolution: null,
+        s4SpokenDone: false,
+        s4CompletedRolePlays: new Set()
+      };
+    }
+
+    const state = {
+      studentName: 'Explorer',
+      studentClass: '',
+      taskDate: '',
+      taskMode: 'Home Task', // 'Home Task' | 'Classwork'
+      hasStarted: false,
+      currentStage: 1, // 1 | 2 | 3 | 4
+      stars: 0,
+      s1SubMode: 'body', // 'body' | 'scenarios'
+      foundBodyClues: new Set(),
+      s2Tool: 'breathing', // 'breathing' | 'stars' | 'safe'
+      breathCyclesDone: 0,
+      starsTapped: 0,
+      safeChoicesPicked: new Set(),
+      s2CompletedTools: new Set(),
+      progressByMode: {
+        'Home Task': createEmptyModeProgress(),
+        'Classwork': createEmptyModeProgress()
+      }
+    };
+
+    function getModeProgress() {
+      return state.progressByMode[state.taskMode];
+    }
+
+    function getBank() {
+      return QUESTION_BANKS[state.taskMode];
+    }
+
+    function getDisplayName() {
+      return state.studentName && state.studentName.trim() ? state.studentName.trim() : 'Explorer';
+    }
+
+    function initDefaultDate() {
+      const today = new Date();
+      const formatted = today.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      state.taskDate = formatted;
+      const input = document.getElementById('studentDateInput');
+      if (input) input.value = formatted;
+    }
+
+    function selectTaskMode(mode, btnEl) {
+      playSoftSound('chime');
+      state.taskMode = mode;
+      ['Home Task', 'Classwork'].forEach(m => {
+        const btn = document.getElementById(`modeBtn-${m}`);
+        if (!btn) return;
+        if (m === mode) {
+          btn.className = m === 'Home Task'
+            ? 'btn-3d py-3 px-2 rounded-2xl font-display font-bold text-sm sm:text-base border-3 bg-amber-400 border-amber-600 text-amber-950 flex flex-col items-center justify-center leading-tight'
+            : 'btn-3d py-3 px-2 rounded-2xl font-display font-bold text-sm sm:text-base border-3 bg-sky-500 border-sky-700 text-white flex flex-col items-center justify-center leading-tight';
+        } else {
+          btn.className = 'btn-3d py-3 px-2 rounded-2xl font-display font-bold text-sm sm:text-base border-3 bg-slate-100 border-slate-300 text-slate-700 flex flex-col items-center justify-center leading-tight';
+        }
+      });
+
+      if (mode === 'Home Task') {
+        speakTap('Home Task mode!', '功課練習模式！', btnEl);
+      } else {
+        speakTap('Classwork mode!', '課堂練習模式！', btnEl);
+      }
+    }
+
+    function quickSwitchMode(mode, btnEl) {
+      if (state.taskMode === mode) {
+        speakTap(
+          mode === 'Home Task' ? 'Home Task mode!' : 'Classwork mode!',
+          mode === 'Home Task' ? '功課練習模式！' : '課堂練習模式！',
+          btnEl
+        );
+        return;
+      }
+      ensureAudio();
+      playSoftSound('chime');
+      stopBreathingTimer();
+      state.taskMode = mode;
+      applyModeTheme();
+      updateVolcanoMascot();
+      updateStageNavTabs();
+      showCoachingToast(
+        mode === 'Home Task' ? '🏠 Switched to Home Task!' : '🏫 Switched to Classwork!',
+        mode === 'Home Task' ? '已切換至「功課練習模式」！' : '已切換至「課堂練習模式」！',
+        true
+      );
+      speakTap(
+        mode === 'Home Task' ? 'Switched to Home Task!' : 'Switched to Classwork!',
+        mode === 'Home Task' ? '已切換至功課練習模式！' : '已切換至課堂練習模式！',
+        btnEl
+      );
+      if (state.currentStage === 1) renderStage1();
+      if (state.currentStage === 2) renderStage2();
+      if (state.currentStage === 3) renderStage3();
+      if (state.currentStage === 4) renderStage4();
+    }
+
+    function applyModeTheme() {
+      const isHome = state.taskMode === 'Home Task';
+      document.body.classList.toggle('mode-classwork', !isHome);
+
+      const topHeader = document.getElementById('topHeader');
+      const sidebarCard = document.getElementById('leftSidebarCard');
+      const workspace = document.getElementById('stageWorkspace');
+      const modeBanner = document.getElementById('sidebarModeBanner');
+
+      const qHome = document.getElementById('quickMode-Home Task');
+      const qClass = document.getElementById('quickMode-Classwork');
+
+      if (isHome) {
+        topHeader.className = 'sticky top-0 z-30 bg-white/95 backdrop-blur border-b-4 border-amber-300 px-3 sm:px-5 py-2 shadow-sm transition-colors';
+        sidebarCard.className = 'cursor-pointer lg:col-span-4 bg-white/95 rounded-[2rem] border-4 border-amber-300 shadow-lg p-4 flex flex-row lg:flex-col items-center justify-between gap-3 transition-colors';
+        workspace.className = 'lg:col-span-8 bg-white/95 rounded-[2rem] border-4 border-amber-200 shadow-lg p-4 sm:p-6 flex flex-col justify-between transition-colors';
+        modeBanner.className = 'inline-block bg-amber-100 text-amber-900 font-display font-bold text-xs px-3 py-0.5 rounded-full mb-1';
+        modeBanner.textContent = '🏠 HOME TASK 功課練習 🔊';
+
+        qHome.className = 'px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm transition bg-amber-400 text-amber-950 shadow-sm';
+        qClass.className = 'px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm transition text-slate-600 hover:text-slate-900';
+      } else {
+        topHeader.className = 'sticky top-0 z-30 bg-white/95 backdrop-blur border-b-4 border-sky-400 px-3 sm:px-5 py-2 shadow-sm transition-colors';
+        sidebarCard.className = 'cursor-pointer lg:col-span-4 bg-white/95 rounded-[2rem] border-4 border-sky-300 shadow-lg p-4 flex flex-row lg:flex-col items-center justify-between gap-3 transition-colors';
+        workspace.className = 'lg:col-span-8 bg-white/95 rounded-[2rem] border-4 border-sky-200 shadow-lg p-4 sm:p-6 flex flex-col justify-between transition-colors';
+        modeBanner.className = 'inline-block bg-sky-100 text-sky-900 font-display font-bold text-xs px-3 py-0.5 rounded-full mb-1';
+        modeBanner.textContent = '🏫 CLASSWORK 課堂練習 🔊';
+
+        qHome.className = 'px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm transition text-slate-600 hover:text-slate-900';
+        qClass.className = 'px-2.5 py-1 rounded-xl font-display font-bold text-xs sm:text-sm transition bg-sky-500 text-white shadow-sm';
+      }
+    }
+
+    function openProfileModal(btnEl) {
+      playSoftSound('chime');
+      speakTap('Edit student name or class.', '修改學生姓名或班別。', btnEl);
+      document.getElementById('studentNameInput').value = state.studentName === 'Explorer' ? '' : state.studentName;
+      document.getElementById('studentClassInput').value = state.studentClass;
+      document.getElementById('studentDateInput').value = state.taskDate;
+      selectTaskMode(state.taskMode);
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function saveStudentProfile(e) {
+      e.preventDefault();
+      ensureAudio();
+      playSoftSound('bell');
+
+      const rawName = document.getElementById('studentNameInput').value.trim();
+      state.studentName = rawName || 'Explorer';
+      state.studentClass = document.getElementById('studentClassInput').value.trim();
+      state.taskDate = document.getElementById('studentDateInput').value.trim() || state.taskDate;
+
+      document.getElementById('profileModal').classList.add('hidden');
+      applyModeTheme();
+      updateProfileUI();
+      updateVolcanoMascot();
+
+      if (!state.hasStarted) {
+        state.hasStarted = true;
+        renderStage1();
+      } else {
+        if (state.currentStage === 1) renderStage1();
+        if (state.currentStage === 2) renderStage2();
+        if (state.currentStage === 3) renderStage3();
+        if (state.currentStage === 4) renderStage4();
+      }
+    }
+
+    function updateProfileUI() {
+      const name = getDisplayName();
+      const classTag = state.studentClass ? ` (${state.studentClass})` : '';
+      document.getElementById('headerStudentBadge').textContent = `${name}${classTag}`;
+      document.getElementById('sidebarMeterOwner').textContent = `${name}'S CALM METER • ${name} 的冷靜指數`;
+    }
+
+    function getCalmPercentage() {
+      const mp = getModeProgress();
+      const s1Points = Math.min(5, state.foundBodyClues.size) * 4 + mp.s1CompletedScenarios.size * 4;
+      const s2Points = state.s2CompletedTools.size * 10;
+      const s3Points = mp.s3CompletedScenarios.size * 4;
+      const s4Points = mp.s4CompletedRolePlays.size * 7;
+      return Math.min(100, s1Points + s2Points + s3Points + s4Points);
+    }
+
+    function updateVolcanoMascot() {
+      const name = getDisplayName();
+      const mp = getModeProgress();
+      const calmPct = getCalmPercentage();
+      const mascotBox = document.getElementById('volcanoMascotBox');
+      const titleEl = document.getElementById('volcanoStatusTitle');
+      const barEl = document.getElementById('calmMeterBar');
+      const adviceEl = document.getElementById('volcanoAdviceText');
+      const starEl = document.getElementById('starCountDisplay');
+
+      starEl.textContent = `⭐ ${state.stars}`;
+      barEl.style.width = `${Math.max(12, calmPct)}%`;
+
+      let bodyColor = '#EF4444';
+      let lavaColor = '#F97316';
+      let animClass = 'volcano-hot';
+      let expression = 'angry';
+
+      if (calmPct >= 70) {
+        bodyColor = '#14B8A6';
+        lavaColor = '#5EEAD4';
+        animClass = 'volcano-calm';
+        expression = 'calm';
+        titleEl.innerHTML = 'Cool & Calm!<br><span class="text-base sm:text-lg">平靜又放鬆！</span>';
+        titleEl.className = 'font-display font-bold text-lg sm:text-xl text-teal-600 leading-snug';
+        barEl.className = 'h-full transition-all duration-700 rounded-full bg-teal-400';
+        adviceEl.innerHTML = `Awesome work, ${name}! Your body feels peaceful!<br>做得好，${name}！你的火山已經完全降溫了！`;
+      } else if (calmPct >= 35) {
+        bodyColor = '#F59E0B';
+        lavaColor = '#FDE047';
+        animClass = 'volcano-calm';
+        expression = 'warming';
+        titleEl.innerHTML = 'Warming Down!<br><span class="text-base sm:text-lg">正在冷靜中！</span>';
+        titleEl.className = 'font-display font-bold text-lg sm:text-xl text-amber-600 leading-snug';
+        barEl.className = 'h-full transition-all duration-700 rounded-full bg-amber-400';
+        adviceEl.innerHTML = `Keep going, ${name}! Your calm tools are working!<br>繼續加油，${name}！冷靜工具正在發揮作用！`;
+      } else {
+        titleEl.innerHTML = 'Hot & Rumbling!<br><span class="text-base sm:text-lg">火山快爆發了！</span>';
+        titleEl.className = 'font-display font-bold text-lg sm:text-xl text-rose-600 leading-snug';
+        barEl.className = 'h-full transition-all duration-700 rounded-full bg-rose-500';
+        adviceEl.innerHTML = `Let's find body clues and cool down, ${name}!<br>${name}，一起找出身體訊號，幫火山降溫！`;
+      }
+
+      let faceSVG = '';
+      if (expression === 'angry') {
+        faceSVG = `
+          <path d="M68 102 L86 112" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+          <path d="M132 102 L114 112" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="80" cy="118" r="5" fill="#1E293B"/>
+          <circle cx="120" cy="118" r="5" fill="#1E293B"/>
+          <path d="M82 140 Q91 133 100 140 Q109 147 118 140" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+        `;
+      } else if (expression === 'warming') {
+        faceSVG = `
+          <path d="M70 106 Q80 102 88 106" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+          <path d="M112 106 Q120 102 130 106" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="80" cy="118" r="5" fill="#1E293B"/>
+          <circle cx="120" cy="118" r="5" fill="#1E293B"/>
+          <path d="M84 136 Q100 146 116 136" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+        `;
+      } else {
+        faceSVG = `
+          <path d="M72 118 Q80 109 88 118" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M112 118 Q120 109 128 118" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="68" cy="128" r="6" fill="#FDA4AF" opacity="0.8"/>
+          <circle cx="132" cy="128" r="6" fill="#FDA4AF" opacity="0.8"/>
+          <path d="M80 134 Q100 154 120 134" fill="none" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+        `;
+      }
+
+      const topEffectSVG = expression === 'calm'
+        ? `
+          <text x="58" y="42" font-size="22">✨</text>
+          <text x="124" y="38" font-size="22">🌿</text>
+          <circle cx="100" cy="28" r="10" fill="#FEF08A" opacity="0.9"/>
+        `
+        : `
+          <circle cx="88" cy="34" r="12" fill="#CBD5E1" class="smoke-puff"/>
+          <circle cx="112" cy="26" r="15" fill="#94A3B8" class="smoke-puff" style="animation-delay:0.7s"/>
+        `;
+
+      mascotBox.innerHTML = `
+        <svg viewBox="0 0 200 185" class="w-full h-auto overflow-visible ${animClass}">
+          ${topEffectSVG}
+          <path d="M22 172 L74 58 L126 58 L178 172 Z" fill="${bodyColor}" stroke="#1E293B" stroke-width="4" stroke-linejoin="round" style="transition: fill 0.7s ease;"/>
+          <path d="M74 58 Q87 78 100 64 Q113 78 126 58 Z" fill="${lavaColor}" stroke="#1E293B" stroke-width="3" stroke-linejoin="round" style="transition: fill 0.7s ease;"/>
+          <ellipse cx="100" cy="58" rx="26" ry="7" fill="${lavaColor}" stroke="#1E293B" stroke-width="3"/>
+          ${faceSVG}
+        </svg>
+      `;
+
+      document.getElementById('badge-s1').textContent = `${mp.s1CompletedScenarios.size}/5`;
+      document.getElementById('badge-s2').textContent = `${state.s2CompletedTools.size}/3`;
+      document.getElementById('badge-s3').textContent = `${mp.s3CompletedScenarios.size}/5`;
+      document.getElementById('badge-s4').textContent = `${mp.s4CompletedRolePlays.size}/4`;
+    }
+
+    function updateStageNavTabs() {
+      const stages = [
+        { num: 1, active: 'bg-rose-400 border-rose-600 text-white', idle: 'bg-white border-slate-300 text-slate-700 hover:bg-rose-50' },
+        { num: 2, active: 'bg-sky-500 border-sky-700 text-white', idle: 'bg-white border-slate-300 text-slate-700 hover:bg-sky-50' },
+        { num: 3, active: 'bg-teal-500 border-teal-700 text-white', idle: 'bg-white border-slate-300 text-slate-700 hover:bg-teal-50' },
+        { num: 4, active: 'bg-purple-500 border-purple-700 text-white', idle: 'bg-white border-slate-300 text-slate-700 hover:bg-purple-50' }
+      ];
+      stages.forEach(s => {
+        const btn = document.getElementById(`nav-stage${s.num}`);
+        btn.className = `btn-3d px-2 sm:px-3 py-1.5 rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center gap-1 ${
+          state.currentStage === s.num ? s.active : s.idle
+        }`;
+      });
+    }
+
+    function switchStage(stageNum, btnEl) {
+      ensureAudio();
+      playSoftSound('chime');
+      stopBreathingTimer();
+      state.currentStage = stageNum;
+      updateStageNavTabs();
+
+      if (stageNum === 1) renderStage1(btnEl);
+      if (stageNum === 2) renderStage2(btnEl);
+      if (stageNum === 3) renderStage3(btnEl);
+      if (stageNum === 4) renderStage4(btnEl);
+    }
+
+    // =========================================================================
+    // 4. STAGE 1: BILINGUAL BODY CLUES & TRIGGERS (身體訊號與觸發點)
+    // =========================================================================
+    function renderStage1(triggerEl = null) {
+      const ws = document.getElementById('stageWorkspace');
+      const name = getDisplayName();
+      const mp = getModeProgress();
+      const triggers = getBank().s1Triggers;
+      const isHome = state.taskMode === 'Home Task';
+      const modeTitleEn = isHome ? 'Home Task Triggers' : 'Classwork Triggers';
+      const modeTitleZh = isHome ? '功課生氣觸發點' : '課堂生氣觸發點';
+
+      if (state.s1SubMode === 'body') {
+        const enPrompt = `Hi ${name}! Tap all 5 glowing body clues on the character to see how anger feels in our body!`;
+        const zhPrompt = `你好，${name}！請點選人物身上 5 個發光的身體訊號，看看生氣時身體會有什麼感覺！`;
+        currentPromptEn = enPrompt;
+        currentPromptZh = zhPrompt;
+        if (state.hasStarted) speakTap(enPrompt, zhPrompt, triggerEl, true);
+
+        ws.innerHTML = `
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div onclick="speakTap('Stage 1A: Body Clues Detective. ${name}, tap the 5 glowing body clues!', '第一關：身體訊號小偵探。${name}，請點選人物身上 5 個發光的身體訊號！', this)"
+                class="cursor-pointer rounded-2xl p-1.5 hover:bg-rose-50/70 transition">
+                <span class="bg-rose-100 text-rose-800 font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full">
+                  STAGE 1A • BODY CLUES DETECTIVE 身體訊號小偵探 🔊
+                </span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-1 leading-snug">
+                  ${name}, Tap the 5 Glowing Body Clues!<br>
+                  <span class="text-rose-600 text-lg sm:text-xl">請點選人物身上 5 個發光的身體訊號！</span>
+                </h2>
+              </div>
+              <div onclick="speakTap('Found ${state.foundBodyClues.size} of 5 body clues.', '已找到 ${state.foundBodyClues.size} 個身體訊號，共 5 個。', this)"
+                class="cursor-pointer bg-amber-100 border-2 border-amber-300 px-3.5 py-1.5 rounded-2xl font-display font-bold text-sm sm:text-base text-amber-950">
+                Found 已找到: ${state.foundBodyClues.size} / 5 🔊
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-rose-50/60 border-3 border-rose-200 rounded-3xl p-4">
+              <div class="flex justify-center">
+                <svg viewBox="0 0 200 210" class="w-56 sm:w-64 h-auto overflow-visible">
+                  <rect x="64" y="84" width="72" height="68" rx="22" fill="#38BDF8" stroke="#1E293B" stroke-width="3.5"/>
+                  <path d="M64 96 L48 136" stroke="#FDBA74" stroke-width="14" stroke-linecap="round"/>
+                  <path d="M136 96 L152 136" stroke="#FDBA74" stroke-width="14" stroke-linecap="round"/>
+                  <circle cx="48" cy="142" r="11" fill="#FDBA74" stroke="#1E293B" stroke-width="3"/>
+                  <circle cx="152" cy="142" r="11" fill="#FDBA74" stroke="#1E293B" stroke-width="3"/>
+                  <rect x="74" y="150" width="18" height="44" rx="8" fill="#1E3A8A" stroke="#1E293B" stroke-width="3"/>
+                  <rect x="108" y="150" width="18" height="44" rx="8" fill="#1E3A8A" stroke="#1E293B" stroke-width="3"/>
+                  <circle cx="100" cy="54" r="34" fill="#FFEDD5" stroke="#1E293B" stroke-width="3.5"/>
+                  <path d="M66 48 C68 18 132 18 134 48 C122 34 78 34 66 48 Z" fill="#451A03"/>
+                  <circle cx="76" cy="62" r="7" fill="#FB7185" opacity="0.85"/>
+                  <circle cx="124" cy="62" r="7" fill="#FB7185" opacity="0.85"/>
+                  <path d="M80 44 L94 50" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M120 44 L106 50" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                  <circle cx="88" cy="54" r="3.5" fill="#1E293B"/>
+                  <circle cx="112" cy="54" r="3.5" fill="#1E293B"/>
+                  <path d="M88 70 Q100 62 112 70" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                  <text x="104" y="114" font-size="18">💓</text>
+
+                  ${BODY_CLUES.map(clue => {
+                    const found = state.foundBodyClues.has(clue.id);
+                    return `
+                      <g onclick="tapBodyClue('${clue.id}')" class="cursor-pointer">
+                        <circle cx="${clue.x}" cy="${clue.y}" r="18" fill="${found ? '#14B8A6' : '#F43F5E'}" opacity="0.3" class="${found ? '' : 'hotspot-ring'}"/>
+                        <circle cx="${clue.x}" cy="${clue.y}" r="12" fill="${found ? '#0D9488' : '#E11D48'}" stroke="#FFFFFF" stroke-width="3"/>
+                        <text x="${clue.x}" y="${clue.y + 5}" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="bold">
+                          ${found ? '✓' : '!'}
+                        </text>
+                      </g>
+                    `;
+                  }).join('')}
+                </svg>
+              </div>
+
+              <div class="space-y-2">
+                ${BODY_CLUES.map(clue => {
+                  const found = state.foundBodyClues.has(clue.id);
+                  return `
+                    <button onclick="tapBodyClue('${clue.id}', this)"
+                      class="w-full min-h-[56px] text-left p-2.5 sm:p-3 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${
+                        found
+                          ? 'bg-teal-50 border-teal-400 text-teal-950'
+                          : 'bg-white border-slate-200 text-slate-500 hover:border-rose-300'
+                      }">
+                      <div class="flex items-center gap-3">
+                        <span class="text-xl sm:text-2xl">${found ? '✅' : '🔍'}</span>
+                        <div>
+                          <div class="font-display font-bold text-sm sm:text-base ${found ? 'text-teal-800' : 'text-slate-700'}">
+                            ${found ? `${clue.titleEn} <span class="text-teal-700">${clue.titleZh}</span>` : 'Tap a glowing circle! 點選發光圓點！'}
+                          </div>
+                          ${found ? `<div class="text-xs font-bold text-slate-600 leading-snug mt-0.5">${clue.descEn}<br>${clue.descZh}</div>` : ''}
+                        </div>
+                      </div>
+                      <span class="text-base shrink-0 opacity-75">🔊</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs sm:text-sm font-bold text-slate-500">
+              ${state.foundBodyClues.size === 5 ? `🎉 Great job, ${name}! 做得好！` : 'Tap any card or glowing dot to listen! 點擊任何卡片或圓點即可發音！'}
+            </span>
+            <button onclick="goToStage1Scenarios(this)"
+              class="btn-3d bg-rose-500 hover:bg-rose-600 text-white font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl border-2 border-rose-700">
+              Next 下一關: ${modeTitleEn} ${modeTitleZh} ➡
+            </button>
+          </div>
+        `;
+      } else {
+        const sc = triggers[mp.s1ScenarioIdx];
+        const totalTriggers = triggers.length;
+        const enPrompt = `${modeTitleEn} ${mp.s1ScenarioIdx + 1}: ${sc.textEn} How hot does your volcano get?`;
+        const zhPrompt = `${modeTitleZh}第 ${mp.s1ScenarioIdx + 1} 題：${sc.textZh} 你的火山會有多熱？`;
+        speakTap(enPrompt, zhPrompt, triggerEl, true);
+
+        ws.innerHTML = `
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div onclick="speakTap('How hot does ${name} volcano get?', '${name} 的火山會有多熱？', this)" class="cursor-pointer">
+                <span class="bg-rose-100 text-rose-800 font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full">
+                  STAGE 1B • ${modeTitleEn.toUpperCase()} ${modeTitleZh} (${mp.s1ScenarioIdx + 1} / ${totalTriggers})
+                </span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-1">
+                  How Hot Does ${name}'s Volcano Get? <span class="text-rose-600">火山會有多熱？ 🔊</span>
+                </h2>
+              </div>
+              <button onclick="state.s1SubMode='body'; renderStage1(this);"
+                class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-slate-300">
+                ⬅ Body Clues 身體訊號
+              </button>
+            </div>
+
+            <div onclick="speakTap('${sc.textEn.replace(/'/g, "\\'")}', '${sc.textZh.replace(/'/g, "\\'")}', this)"
+              class="cursor-pointer bg-amber-50 hover:bg-amber-100/70 border-4 border-amber-300 rounded-3xl p-4 sm:p-5 text-center mb-4 shadow-inner transition">
+              <div class="text-5xl sm:text-6xl mb-2">${sc.icon}</div>
+              <p class="font-display font-bold text-lg sm:text-2xl text-slate-800 leading-snug">
+                "${sc.textEn}" 🔊
+              </p>
+              <p class="font-display font-bold text-base sm:text-xl text-amber-900 mt-1 mb-3">
+                「${sc.textZh}」
+              </p>
+              <div class="flex justify-center gap-2" onclick="event.stopPropagation()">
+                <button onclick="speakEn('${sc.textEn.replace(/'/g, "\\'")}', false, this)"
+                  class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 font-display font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-sky-300 inline-flex items-center gap-1">
+                  <span>🔊</span>
+                  <span>EN 英文</span>
+                </button>
+                <button onclick="speakZh('${sc.textZh.replace(/'/g, "\\'")}', false, this)"
+                  class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-display font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-emerald-300 inline-flex items-center gap-1">
+                  <span>🔊</span>
+                  <span>粵語</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button id="therm-calm" onclick="checkScenarioLevel('calm', this)"
+                class="btn-3d min-h-[96px] bg-teal-100 hover:bg-teal-200 border-4 border-teal-400 rounded-3xl p-3.5 text-center">
+                <div class="text-3xl sm:text-4xl mb-1">❄️😊</div>
+                <div class="font-display font-bold text-lg sm:text-xl text-teal-900">Cool 沒問題 🔊</div>
+                <div class="text-xs font-bold text-teal-700 mt-0.5">0° • Calm & Relaxed 平靜放鬆</div>
+              </button>
+
+              <button id="therm-getting_mad" onclick="checkScenarioLevel('getting_mad', this)"
+                class="btn-3d min-h-[96px] bg-amber-100 hover:bg-amber-200 border-4 border-amber-400 rounded-3xl p-3.5 text-center">
+                <div class="text-3xl sm:text-4xl mb-1">🌤️😤</div>
+                <div class="font-display font-bold text-lg sm:text-xl text-amber-900">Warm 有點生氣 🔊</div>
+                <div class="text-xs font-bold text-amber-700 mt-0.5">50° • Warming Up 開始升溫</div>
+              </button>
+
+              <button id="therm-super_mad" onclick="checkScenarioLevel('super_mad', this)"
+                class="btn-3d min-h-[96px] bg-rose-100 hover:bg-rose-200 border-4 border-rose-400 rounded-3xl p-3.5 text-center">
+                <div class="text-3xl sm:text-4xl mb-1">🔥🌋</div>
+                <div class="font-display font-bold text-lg sm:text-xl text-rose-900">Volcano Hot 非常生氣 🔊</div>
+                <div class="text-xs font-bold text-rose-700 mt-0.5">100° • Ready to Erupt 快爆發了</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-1.5">
+              ${triggers.map((_, i) => `
+                <button onclick="getModeProgress().s1ScenarioIdx=${i}; renderStage1(this);"
+                  class="w-9 h-9 rounded-xl font-display font-bold border-2 ${
+                    i === mp.s1ScenarioIdx
+                      ? 'bg-rose-500 text-white border-rose-700'
+                      : mp.s1CompletedScenarios.has(i)
+                        ? 'bg-teal-100 text-teal-800 border-teal-400'
+                        : 'bg-slate-100 text-slate-600 border-slate-300'
+                  }">${i + 1}</button>
+              `).join('')}
+            </div>
+
+            ${
+              mp.s1ScenarioIdx < totalTriggers - 1
+                ? `<button onclick="getModeProgress().s1ScenarioIdx++; renderStage1(this);"
+                    class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl border-2 border-amber-600">
+                    Next Trigger 下一題 ➡
+                  </button>`
+                : `<button onclick="switchStage(2, this)"
+                    class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl border-2 border-sky-700">
+                    Next Stage 2: Cool Toolbox 冷靜百寶箱 ➡
+                  </button>`
+            }
+          </div>
+        `;
+      }
+    }
+
+    function tapBodyClue(clueId, el = null) {
+      ensureAudio();
+      const clue = BODY_CLUES.find(c => c.id === clueId);
+      if (!clue) return;
+
+      if (!state.foundBodyClues.has(clueId)) {
+        state.foundBodyClues.add(clueId);
+        state.stars++;
+        playSoftSound('bell');
+        updateVolcanoMascot();
+      } else {
+        playSoftSound('chime');
+      }
+
+      showCoachingToast(`🔍 ${clue.titleEn}: ${clue.descEn}`, `${clue.titleZh}：${clue.descZh}`, true);
+      renderStage1();
+      speakTap(`${clue.titleEn}. ${clue.descEn}`, `${clue.titleZh}。${clue.descZh}`, el, false);
+    }
+
+    function goToStage1Scenarios(btnEl) {
+      playSoftSound('chime');
+      state.s1SubMode = 'scenarios';
+      renderStage1(btnEl);
+    }
+
+    function checkScenarioLevel(chosenLevel, btnEl) {
+      ensureAudio();
+      const mp = getModeProgress();
+      const idx = mp.s1ScenarioIdx;
+      const sc = getBank().s1Triggers[idx];
+      const name = getDisplayName();
+      const btn = btnEl || document.getElementById(`therm-${chosenLevel}`);
+
+      if (chosenLevel === sc.level) {
+        if (!mp.s1CompletedScenarios.has(idx)) {
+          mp.s1CompletedScenarios.add(idx);
+          state.stars++;
+          updateVolcanoMascot();
+        }
+        playSoftSound('bell');
+        btn.classList.add('ring-4', 'ring-teal-400', 'scale-105');
+        showCoachingToast(`⭐ Great job, ${name}! ${sc.fbEn}`, `太棒了，${name}！${sc.fbZh}`, true);
+        speakTap(`Great job, ${name}! ${sc.fbEn}`, `太棒了，${name}！${sc.fbZh}`, btn, false);
+      } else {
+        playSoftSound('gentle_nudge');
+        btn.classList.remove('shake');
+        void btn.offsetWidth;
+        btn.classList.add('shake');
+        const labelMap = {
+          calm: { en: 'Cool', zh: '沒問題' },
+          getting_mad: { en: 'Warm', zh: '有點生氣' },
+          super_mad: { en: 'Volcano Hot', zh: '非常生氣' }
+        };
+        const picked = labelMap[chosenLevel];
+        const enHint = `${picked.en}. Think about how your body feels in that situation, ${name}. Try another level!`;
+        const zhHint = `${picked.zh}。${name}，想一想遇到這件事時身體會有什麼感覺？再試試另一個溫度吧！`;
+        showCoachingToast(`💡 ${enHint}`, zhHint, false);
+        speakTap(enHint, zhHint, btn, false);
+      }
+    }
+
+    // =========================================================================
+    // 5. STAGE 2: BILINGUAL COOL-DOWN TOOLBOX (冷靜百寶箱)
+    // =========================================================================
+    let breathInterval = null;
+
+    function stopBreathingTimer() {
+      if (breathInterval) {
+        clearInterval(breathInterval);
+        breathInterval = null;
+      }
+    }
+
+    function renderStage2(triggerEl = null) {
+      const ws = document.getElementById('stageWorkspace');
+      const name = getDisplayName();
+      const tools = [
+        { id: 'breathing', labelEn: '1. 4-4-4 Dragon Breath', labelZh: '噴火龍呼吸法', icon: '🎈' },
+        { id: 'stars', labelEn: '2. Count to 10 Stars', labelZh: '數星星到 10', icon: '🌟' },
+        { id: 'safe', labelEn: '3. Safe Choice Picker', labelZh: '安全冷靜好方法', icon: '🛡️' }
+      ];
+
+      ws.innerHTML = `
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div onclick="speakTap('Stage 2: Cool-Down Toolbox. ${name} three ways to cool the volcano.', '第二關：冷靜百寶箱。${name} 的 3 個幫火山降溫的方法。', this)" class="cursor-pointer">
+              <span class="bg-sky-100 text-sky-900 font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full">
+                STAGE 2 • COOL-DOWN TOOLBOX 冷靜百寶箱 🔊
+              </span>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-1">
+                ${name}'s 3 Ways to Cool the Volcano <span class="text-sky-700">3 個幫火山降溫的方法</span>
+              </h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            ${tools.map(t => {
+              const active = state.s2Tool === t.id;
+              const done = state.s2CompletedTools.has(t.id);
+              return `
+                <button onclick="selectTool('${t.id}', this)"
+                  class="btn-3d min-h-[68px] py-2 px-2 rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex flex-col items-center justify-center leading-tight ${
+                    active
+                      ? 'bg-sky-500 border-sky-700 text-white'
+                      : done
+                        ? 'bg-teal-100 border-teal-400 text-teal-900'
+                        : 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-sky-50'
+                  }">
+                  <span class="text-base sm:text-lg mb-0.5">${done ? '✅' : t.icon}</span>
+                  <span class="truncate max-w-full">${t.labelEn}</span>
+                  <span class="text-[11px] opacity-90">${t.labelZh} 🔊</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div id="toolBodyContainer"></div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs sm:text-sm font-bold text-slate-500">
+            Tools Mastered 已學會工具: <strong class="text-teal-700">${state.s2CompletedTools.size} / 3</strong>
+          </span>
+          <button onclick="switchStage(3, this)"
+            class="btn-3d bg-teal-500 hover:bg-teal-600 text-white font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl border-2 border-teal-700">
+            Next Stage 3: Calm Choices 冷靜選擇 ➡
+          </button>
+        </div>
+      `;
+
+      if (state.s2Tool === 'breathing') renderBreathingTool(triggerEl);
+      if (state.s2Tool === 'stars') renderCountStarsTool(triggerEl);
+      if (state.s2Tool === 'safe') renderSafePickerTool(triggerEl);
+    }
+
+    function selectTool(toolId, btnEl) {
+      playSoftSound('chime');
+      stopBreathingTimer();
+      state.s2Tool = toolId;
+      renderStage2(btnEl);
+    }
+
+    function renderBreathingTool(triggerEl = null) {
+      const container = document.getElementById('toolBodyContainer');
+      const name = getDisplayName();
+      const enPrompt = `${name}, let's do 4-4-4 Dragon Breathing! Press Start Breathing and follow the circle for 3 calm cycles.`;
+      const zhPrompt = `${name}，一起做 4-4-4 噴火龍深呼吸！按下開始按鈕，跟著圓圈完成 3 次深呼吸。`;
+      speakTap(enPrompt, zhPrompt, triggerEl, true);
+
+      container.innerHTML = `
+        <div class="bg-sky-50 border-3 border-sky-200 rounded-3xl p-4 sm:p-5 text-center">
+          <div class="flex justify-center gap-2 mb-2">
+            ${[1, 2, 3].map(c => `
+              <span id="breath-cycle-badge-${c}" onclick="speakTap('Cycle ${c}', '第 ${c} 輪深呼吸', this)"
+                class="cursor-pointer px-3 py-1 rounded-full font-display font-bold text-xs sm:text-sm border-2 ${
+                state.breathCyclesDone >= c
+                  ? 'bg-teal-400 text-white border-teal-600'
+                  : 'bg-white text-slate-500 border-slate-300'
+              }">
+                Cycle ${c} 第${c}輪 ${state.breathCyclesDone >= c ? '⭐' : ''}
+              </span>
+            `).join('')}
+          </div>
+
+          <div class="h-48 sm:h-52 flex items-center justify-center my-2">
+            <div id="breathOrb" onclick="speakTap('4-4-4 Dragon Breathing! Breathe in 4 seconds, hold 4 seconds, breathe out 4 seconds.', '4-4-4 噴火龍深呼吸！吸氣 4 秒、屏息 4 秒、呼氣 4 秒。', this)"
+              class="cursor-pointer breath-orb w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-sky-300 border-4 border-sky-500 shadow-lg flex flex-col items-center justify-center p-2">
+              <span id="breathPhaseIcon" class="text-2xl sm:text-3xl">🐉</span>
+              <span id="breathPhaseLabel" class="font-display font-bold text-xs sm:text-sm text-slate-900 leading-tight mt-0.5">
+                Ready 準備好
+              </span>
+              <span id="breathCounter" class="font-display font-bold text-xl sm:text-2xl text-sky-900">4s</span>
+            </div>
+          </div>
+
+          <button id="startBreathBtn" onclick="startBreathingCycles()"
+            class="btn-3d min-h-[56px] bg-teal-500 hover:bg-teal-600 text-white font-display font-bold text-base sm:text-lg px-7 py-3 rounded-full border-2 border-teal-700">
+            ▶ Start 4-4-4 Breathing 開始深呼吸 🔊
+          </button>
+        </div>
+      `;
+    }
+
+    function startBreathingCycles() {
+      ensureAudio();
+      stopBreathingTimer();
+      const name = getDisplayName();
+      const btn = document.getElementById('startBreathBtn');
+      if (btn) btn.disabled = true;
+
+      let cycle = 1;
+      let phaseIdx = 0;
+      let sec = 4;
+
+      const phases = [
+        {
+          label: 'Breathe In 吸氣',
+          icon: '🌬️', scale: 'scale(1.42)', color: '#7DD3FC', sound: 'breath_in',
+          en: 'Breathe in slowly... 1, 2, 3, 4',
+          zh: '慢慢吸氣……1、2、3、4'
+        },
+        {
+          label: 'Hold 屏息',
+          icon: '✨', scale: 'scale(1.42)', color: '#FDE047', sound: null,
+          en: 'Hold gently... 1, 2, 3, 4',
+          zh: '輕輕屏住呼吸……1、2、3、4'
+        },
+        {
+          label: 'Breathe Out 呼氣',
+          icon: '💨', scale: 'scale(1.0)', color: '#5EEAD4', sound: 'breath_out',
+          en: 'Breathe out slowly... 1, 2, 3, 4',
+          zh: '慢慢呼出火氣……1、2、3、4'
+        }
+      ];
+
+      function applyPhase() {
+        const p = phases[phaseIdx];
+        const orb = document.getElementById('breathOrb');
+        const label = document.getElementById('breathPhaseLabel');
+        const icon = document.getElementById('breathPhaseIcon');
+        const counter = document.getElementById('breathCounter');
+        if (!orb) return;
+
+        orb.style.transform = p.scale;
+        orb.style.backgroundColor = p.color;
+        label.textContent = p.label;
+        icon.textContent = p.icon;
+        counter.textContent = sec + 's';
+        if (p.sound) playSoftSound(p.sound);
+        speakTap(p.en, p.zh, orb, false);
+      }
+
+      applyPhase();
+
+      breathInterval = setInterval(() => {
+        sec--;
+        const counter = document.getElementById('breathCounter');
+        if (sec > 0) {
+          if (counter) counter.textContent = sec + 's';
+        } else {
+          phaseIdx++;
+          if (phaseIdx < 3) {
+            sec = 4;
+            applyPhase();
+          } else {
+            if (state.breathCyclesDone < cycle) {
+              state.breathCyclesDone = cycle;
+            }
+            const badge = document.getElementById(`breath-cycle-badge-${cycle}`);
+            if (badge) {
+              badge.className = 'px-3 py-1 rounded-full font-display font-bold text-xs sm:text-sm border-2 bg-teal-400 text-white border-teal-600';
+              badge.textContent = `Cycle ${cycle} 第${cycle}輪 ⭐`;
+            }
+
+            if (cycle < 3) {
+              cycle++;
+              phaseIdx = 0;
+              sec = 4;
+              playSoftSound('chime');
+              applyPhase();
+            } else {
+              stopBreathingTimer();
+              if (!state.s2CompletedTools.has('breathing')) {
+                state.s2CompletedTools.add('breathing');
+                state.stars += 2;
+                updateVolcanoMascot();
+              }
+              playSoftSound('bell');
+              const label = document.getElementById('breathPhaseLabel');
+              const icon = document.getElementById('breathPhaseIcon');
+              const counterEl = document.getElementById('breathCounter');
+              if (label) label.textContent = 'So Calm! 好平靜！';
+              if (icon) icon.textContent = '😌';
+              if (counterEl) counterEl.textContent = '⭐';
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = '🔄 Breathe Again 再呼吸一次';
+              }
+              showCoachingToast(
+                `🌬️ Wonderful breathing, ${name}! Your volcano cooled down!`,
+                `深呼吸做得太棒了，${name}！你的火山已經降溫啦！`,
+                true
+              );
+              speakBilingual(`Wonderful breathing, ${name}!`, `深呼吸做得太棒了，${name}！`, false);
+              renderStage2();
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function renderCountStarsTool(triggerEl = null) {
+      const container = document.getElementById('toolBodyContainer');
+      const name = getDisplayName();
+      const enPrompt = `${name}, tap the stars in order from 1 to 10 to pour cooling water drops onto your volcano!`;
+      const zhPrompt = `${name}，請按順序由 1 到 10 點選星星，把清涼的水滴倒在火山上！`;
+      speakTap(enPrompt, zhPrompt, triggerEl, true);
+
+      const nextStar = Math.min(10, state.starsTapped + 1);
+      container.innerHTML = `
+        <div class="bg-indigo-50 border-3 border-indigo-200 rounded-3xl p-4 sm:p-5 text-center">
+          <p onclick="speakTap('Tap Star ${nextStar} next!', '請點選第 ${nextStar} 顆星星！', this)"
+            class="cursor-pointer font-display font-bold text-base sm:text-lg text-indigo-950 mb-3">
+            Tap Star <span class="bg-amber-300 px-3 py-0.5 rounded-full text-amber-950">${nextStar}</span> next! 🔊
+            <span class="block sm:inline text-indigo-700 text-sm sm:text-base mt-1 sm:mt-0">請點選第 ${nextStar} 顆星星！</span>
+          </p>
+
+          <div class="grid grid-cols-5 gap-2.5 sm:gap-3 max-w-xl mx-auto mb-3">
+            ${Array.from({ length: 10 }, (_, i) => {
+              const num = i + 1;
+              const isLit = num <= state.starsTapped;
+              const isNext = num === state.starsTapped + 1;
+              return `
+                <button onclick="tapCountStar(${num}, this)"
+                  class="btn-3d aspect-square min-h-[56px] rounded-2xl font-display font-bold text-xl sm:text-2xl border-3 flex flex-col items-center justify-center transition ${
+                    isLit
+                      ? 'bg-sky-400 border-sky-600 text-white'
+                      : isNext
+                        ? 'bg-amber-300 border-amber-500 text-amber-950 ring-4 ring-amber-200'
+                        : 'bg-white border-slate-300 text-slate-500'
+                  }">
+                  <span class="text-lg sm:text-2xl">${isLit ? '💧' : '⭐'}</span>
+                  <span>${num}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <button onclick="state.starsTapped=0; renderCountStarsTool(this);"
+            class="btn-3d bg-white hover:bg-slate-100 text-slate-700 font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-xl border-2 border-slate-300">
+            ↺ Count Again 重新數一次 🔊
+          </button>
+        </div>
+      `;
+    }
+
+    function tapCountStar(num, btnEl) {
+      ensureAudio();
+      const name = getDisplayName();
+      if (num === state.starsTapped + 1) {
+        state.starsTapped = num;
+        playSoftSound('chime');
+
+        if (num === 10) {
+          if (!state.s2CompletedTools.has('stars')) {
+            state.s2CompletedTools.add('stars');
+            state.stars += 2;
+            updateVolcanoMascot();
+          }
+          playSoftSound('bell');
+          showCoachingToast(
+            `💧 10 cooling water drops! Great counting, ${name}!`,
+            `💧 10 滴清涼水滴倒下來了！數得真好，${name}！`,
+            true
+          );
+          renderStage2();
+          speakTap(`Ten! Ten cooling water drops cooled down your volcano, ${name}!`, `十！十滴清涼水滴已經幫你的火山降溫了，${name}！`, null, false);
+        } else {
+          renderCountStarsTool();
+          speakTap(String(num), String(num), null, false);
+        }
+      } else if (num <= state.starsTapped) {
+        playSoftSound('chime');
+        speakTap(String(num), String(num), btnEl, false);
+      } else {
+        playSoftSound('gentle_nudge');
+        const nextNum = state.starsTapped + 1;
+        showCoachingToast(`💡 Tap Star ${nextNum} first!`, `請先點選第 ${nextNum} 顆星星！`, false);
+        speakTap(`That is ${num}. Tap number ${nextNum} next!`, `這是 ${num}。請先點選數字 ${nextNum}！`, btnEl, false);
+      }
+    }
+
+    const SAFE_PICKER_OPTIONS = [
+      {
+        id: 'water', icon: '🥤', safe: true,
+        labelEn: 'Drink cool water', labelZh: '喝一口清涼的水',
+        msgEn: 'Drinking water helps cool your body down!', msgZh: '喝水可以幫助身體冷靜降溫！'
+      },
+      {
+        id: 'hit', icon: '💥', safe: false,
+        labelEn: 'Hit or kick a chair', labelZh: '用力拍打或踢椅子',
+        msgEn: 'Hitting is unsafe. Pick a safe way to let anger out!', msgZh: '打或踢東西不安全喔，選一個安全的方法吧！'
+      },
+      {
+        id: 'pillow', icon: '🛋️', safe: true,
+        labelEn: 'Squeeze a soft pillow or stress ball', labelZh: '用力抱緊軟枕頭或捏減壓球',
+        msgEn: 'Squeezing a pillow safely releases tight muscles!', msgZh: '抱緊軟枕頭可以安全地釋放身體的緊繃！'
+      },
+      {
+        id: 'yell', icon: '📢', safe: false,
+        labelEn: 'Yell mean words at someone', labelZh: '對別人惡言大叫',
+        msgEn: 'Mean words hurt feelings. Try a calm tool instead!', msgZh: '惡言大叫會傷害別人，試試冷靜好方法！'
+      },
+      {
+        id: 'walk', icon: '🌿', safe: true,
+        labelEn: 'Take a 3-minute quiet break', labelZh: '到安靜角落休息 3 分鐘',
+        msgEn: 'Stepping away for a quiet break gives your volcano time to cool!', msgZh: '暫時離開現場安靜休息，能讓火山慢慢冷靜！'
+      },
+      {
+        id: 'ask', icon: '🙋', safe: true,
+        labelEn: 'Ask a parent or teacher for help', labelZh: '請爸爸媽媽或老師幫忙',
+        msgEn: 'Asking a trusted adult for help is super brave and safe!', msgZh: '向信任的大人求助既勇敢又安全！'
+      }
+    ];
+
+    function renderSafePickerTool(triggerEl = null) {
+      const container = document.getElementById('toolBodyContainer');
+      const name = getDisplayName();
+      const enPrompt = `${name}, tap all 4 safe calm-down choices! Stay away from unsafe reactions.`;
+      const zhPrompt = `${name}，請點選全部 4 個「安全冷靜好方法」，避開不安全的反應！`;
+      speakTap(enPrompt, zhPrompt, triggerEl, true);
+
+      container.innerHTML = `
+        <div class="bg-teal-50 border-3 border-teal-200 rounded-3xl p-4">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-display font-bold text-sm sm:text-base text-teal-950">
+              Find all 4 Safe Choices 找出 4 個安全冷靜好方法：
+            </span>
+            <span class="bg-white border-2 border-teal-300 px-3 py-1 rounded-full font-display font-bold text-xs sm:text-sm text-teal-800">
+              ${state.safeChoicesPicked.size} / 4 Found 已找到
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${SAFE_PICKER_OPTIONS.map(opt => {
+              const picked = state.safeChoicesPicked.has(opt.id);
+              return `
+                <button id="safe-opt-${opt.id}" onclick="pickSafeOption('${opt.id}', this)"
+                  class="btn-3d min-h-[64px] p-3 rounded-2xl border-3 text-left flex items-center justify-between gap-3 transition ${
+                    picked
+                      ? 'bg-teal-400 border-teal-600 text-white'
+                      : 'bg-white hover:bg-amber-50 border-slate-300 text-slate-800'
+                  }">
+                  <div class="flex items-center gap-3">
+                    <span class="text-2xl sm:text-3xl">${picked ? '✅' : opt.icon}</span>
+                    <div>
+                      <div class="font-display font-bold text-sm sm:text-base leading-snug">${opt.labelEn}</div>
+                      <div class="text-xs sm:text-sm font-bold ${picked ? 'text-teal-50' : 'text-slate-600'}">${opt.labelZh}</div>
+                    </div>
+                  </div>
+                  <span class="text-base shrink-0 opacity-75">🔊</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function pickSafeOption(optId, btnEl) {
+      ensureAudio();
+      const opt = SAFE_PICKER_OPTIONS.find(o => o.id === optId);
+      if (!opt) return;
+
+      if (opt.safe) {
+        if (!state.safeChoicesPicked.has(optId)) {
+          state.safeChoicesPicked.add(optId);
+          playSoftSound('bell');
+          if (state.safeChoicesPicked.size === 4 && !state.s2CompletedTools.has('safe')) {
+            state.s2CompletedTools.add('safe');
+            state.stars += 2;
+            updateVolcanoMascot();
+          }
+        } else {
+          playSoftSound('chime');
+        }
+        showCoachingToast(`⭐ ${opt.msgEn}`, opt.msgZh, true);
+        renderStage2();
+        speakTap(`${opt.labelEn}. ${opt.msgEn}`, `${opt.labelZh}。${opt.msgZh}`, btnEl, false);
+      } else {
+        playSoftSound('gentle_nudge');
+        const btn = btnEl || document.getElementById(`safe-opt-${optId}`);
+        if (btn) {
+          btn.classList.remove('shake');
+          void btn.offsetWidth;
+          btn.classList.add('shake');
+        }
+        showCoachingToast(`🛡️ ${opt.msgEn}`, opt.msgZh, false);
+        speakTap(`${opt.labelEn}. ${opt.msgEn}`, `${opt.labelZh}。${opt.msgZh}`, btn, false);
+      }
+    }
+
+    // =========================================================================
+    // 6. STAGE 3: BILINGUAL CALM CHOICE SCENARIOS (冷靜選擇情境)
+    // =========================================================================
+    function renderStage3(triggerEl = null) {
+      const ws = document.getElementById('stageWorkspace');
+      const mp = getModeProgress();
+      const choicesBank = getBank().s3Choices;
+      const totalChoices = choicesBank.length;
+      const idx = mp.s3ScenarioIdx;
+      const sc = choicesBank[idx];
+      const name = getDisplayName();
+      const modeZh = state.taskMode === 'Home Task' ? '功課冷靜選擇' : '課堂冷靜選擇';
+
+      const stepPromptEn = mp.s3Step === 'tool'
+        ? `${sc.titleEn}. What should ${name} do first? Pick a Cool-Down Tool!`
+        : mp.s3Step === 'words'
+          ? `Great job, ${name}! Step 2: Now pick Calm Words to solve the problem!`
+          : `Awesome, ${name}! You solved this scenario calmly!`;
+
+      const stepPromptZh = mp.s3Step === 'tool'
+        ? `${sc.titleZh}。${name} 應該先做什麼？請先選一個冷靜工具！`
+        : mp.s3Step === 'words'
+          ? `做得好，${name}！第二步：現在選擇友善冷靜的回應！`
+          : `太棒了，${name}！你冷靜地解決了這個問題！`;
+
+      speakTap(stepPromptEn, stepPromptZh, triggerEl, true);
+
+      ws.innerHTML = `
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div onclick="speakTap('${sc.titleEn.replace(/'/g, "\\'")}', '${sc.titleZh.replace(/'/g, "\\'")}', this)" class="cursor-pointer">
+              <span class="bg-teal-100 text-teal-900 font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full">
+                STAGE 3 • ${state.taskMode.toUpperCase()} ${modeZh} (${idx + 1} / ${totalChoices})
+              </span>
+              <h2 class="font-display text-lg sm:text-2xl font-bold text-slate-800 mt-1 leading-snug">
+                ${sc.titleEn} <span class="text-teal-700 block sm:inline">• ${sc.titleZh} 🔊</span>
+              </h2>
+            </div>
+          </div>
+
+          <div onclick="speakTap('${sc.descEn.replace(/'/g, "\\'")}', '${sc.descZh.replace(/'/g, "\\'")}', this)"
+            class="cursor-pointer bg-sky-50 hover:bg-sky-100/70 border-3 border-sky-200 rounded-3xl p-4 mb-4 flex flex-col sm:flex-row items-center gap-4 transition">
+            <div class="text-5xl bg-white p-3 rounded-2xl border-2 border-sky-200 shrink-0">
+              ${sc.icon}
+            </div>
+            <div class="flex-1 text-center sm:text-left">
+              <p class="font-display font-bold text-base sm:text-lg text-slate-800 leading-snug">
+                ${sc.descEn} 🔊
+              </p>
+              <p class="font-display font-bold text-sm sm:text-base text-sky-900 mt-1 mb-2">
+                ${sc.descZh}
+              </p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2" onclick="event.stopPropagation()">
+                <button onclick="speakEn('${sc.titleEn.replace(/'/g, "\\'")}. ${sc.descEn.replace(/'/g, "\\'")}', false, this)"
+                  class="btn-3d bg-white hover:bg-sky-100 text-sky-900 font-display font-bold text-xs px-3 py-1 rounded-full border-2 border-sky-300 inline-flex items-center gap-1">
+                  <span>🔊</span>
+                  <span>EN 英文</span>
+                </button>
+                <button onclick="speakZh('${sc.titleZh.replace(/'/g, "\\'")}。${sc.descZh.replace(/'/g, "\\'")}', false, this)"
+                  class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-display font-bold text-xs px-3 py-1 rounded-full border-2 border-emerald-300 inline-flex items-center gap-1">
+                  <span>🔊</span>
+                  <span>粵語</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 1: Cool-Down Tool -->
+          <div class="mb-3.5 p-3.5 rounded-3xl border-3 ${
+            mp.s3Step === 'tool'
+              ? 'bg-amber-50 border-amber-400'
+              : 'bg-teal-50/70 border-teal-300'
+          }">
+            <div class="font-display font-bold text-sm sm:text-base text-slate-800 mb-2 flex flex-wrap items-center gap-2">
+              <span class="bg-amber-400 text-amber-950 px-2.5 py-0.5 rounded-full text-xs sm:text-sm">Step 1 第一步</span>
+              <span>What should <strong>${name}</strong> do first? 先選冷靜工具：</span>
+              ${mp.s3Step !== 'tool' ? '<span class="text-teal-700 font-extrabold">✅ Done 已完成！</span>' : ''}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${sc.tools.map((t, tIdx) => {
+                const lockedDone = mp.s3Step !== 'tool' && t.correct;
+                return `
+                  <button id="s3-tool-${tIdx}" onclick="chooseStage3Tool(${tIdx}, this)"
+                    ${mp.s3Step !== 'tool' ? 'disabled' : ''}
+                    class="btn-3d min-h-[64px] p-3 rounded-2xl border-3 font-display font-bold text-left flex items-center justify-between gap-3 ${
+                      lockedDone
+                        ? 'bg-teal-400 border-teal-600 text-white opacity-100'
+                        : 'bg-white hover:bg-amber-100 border-slate-300 text-slate-800'
+                    }">
+                    <div class="flex items-center gap-3">
+                      <span class="text-2xl shrink-0">${lockedDone ? '✅' : t.icon}</span>
+                      <div>
+                        <div class="text-sm sm:text-base leading-snug">${t.textEn}</div>
+                        <div class="text-xs sm:text-sm ${lockedDone ? 'text-teal-50' : 'text-slate-600'} mt-0.5">${t.textZh}</div>
+                      </div>
+                    </div>
+                    <span class="text-base shrink-0 opacity-75">🔊</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Step 2: Calm Words -->
+          <div class="p-3.5 rounded-3xl border-3 transition ${
+            mp.s3Step === 'tool'
+              ? 'bg-slate-100 border-slate-200 opacity-60'
+              : mp.s3Step === 'words'
+                ? 'bg-sky-50 border-sky-400'
+                : 'bg-teal-50 border-teal-400'
+          }">
+            <div class="font-display font-bold text-sm sm:text-base text-slate-800 mb-2 flex flex-wrap items-center gap-2">
+              <span class="bg-sky-400 text-white px-2.5 py-0.5 rounded-full text-xs sm:text-sm">Step 2 第二步</span>
+              <span>Next, pick Calm Words 再選冷靜回應：</span>
+              ${mp.s3Step === 'done' ? '<span class="text-teal-700 font-extrabold">✅ Done 已完成！</span>' : ''}
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+              ${sc.words.map((w, wIdx) => {
+                const lockedDone = mp.s3Step === 'done' && w.correct;
+                return `
+                  <button id="s3-word-${wIdx}" onclick="chooseStage3Words(${wIdx}, this)"
+                    ${mp.s3Step !== 'words' ? 'disabled' : ''}
+                    class="btn-3d min-h-[60px] p-3 rounded-2xl border-3 font-display font-bold text-left flex items-center justify-between gap-3 ${
+                      lockedDone
+                        ? 'bg-teal-400 border-teal-600 text-white opacity-100'
+                        : 'bg-white hover:bg-sky-100 border-slate-300 text-slate-800'
+                    }">
+                    <div class="flex items-center gap-3">
+                      <span class="text-2xl shrink-0">${lockedDone ? '⭐' : '💬'}</span>
+                      <div>
+                        <div class="text-sm sm:text-base leading-snug">${w.textEn}</div>
+                        <div class="text-xs sm:text-sm ${lockedDone ? 'text-teal-50' : 'text-slate-600'} mt-0.5">${w.textZh}</div>
+                      </div>
+                    </div>
+                    <span class="text-base shrink-0 opacity-75">🔊</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex gap-1.5">
+            ${choicesBank.map((_, i) => `
+              <button onclick="goToStage3Scenario(${i}, this)"
+                class="w-9 h-9 rounded-xl font-display font-bold border-2 ${
+                  i === idx
+                    ? 'bg-teal-500 text-white border-teal-700'
+                    : mp.s3CompletedScenarios.has(i)
+                      ? 'bg-teal-100 text-teal-800 border-teal-400'
+                      : 'bg-slate-100 text-slate-600 border-slate-300'
+                }">${i + 1}</button>
+            `).join('')}
+          </div>
+
+          ${
+            idx < totalChoices - 1
+              ? `<button onclick="goToStage3Scenario(${idx + 1}, this)"
+                  class="btn-3d bg-teal-500 hover:bg-teal-600 text-white font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl border-2 border-teal-700">
+                  Next Choice 下一題 ➡
+                </button>`
+              : `<button onclick="switchStage(4, this)"
+                  class="btn-3d bg-purple-500 hover:bg-purple-600 text-white font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl border-2 border-purple-700">
+                  Next Stage 4: Role-Play 角色扮演小劇場 ➡
+                </button>`
+          }
+        </div>
+      `;
+    }
+
+    function goToStage3Scenario(index, btnEl) {
+      playSoftSound('chime');
+      const mp = getModeProgress();
+      mp.s3ScenarioIdx = index;
+      mp.s3Step = mp.s3CompletedScenarios.has(index) ? 'done' : 'tool';
+      renderStage3(btnEl);
+    }
+
+    function chooseStage3Tool(toolIdx, btnEl) {
+      ensureAudio();
+      const mp = getModeProgress();
+      const sc = getBank().s3Choices[mp.s3ScenarioIdx];
+      const chosen = sc.tools[toolIdx];
+      const name = getDisplayName();
+
+      if (chosen.correct) {
+        playSoftSound('chime');
+        mp.s3Step = 'words';
+        showCoachingToast(
+          `🌬️ Great cool-down tool, ${name}! Now choose your Calm Words.`,
+          `選對冷靜工具了，${name}！現在選擇友善冷靜的回應吧。`,
+          true
+        );
+        renderStage3();
+        speakTap(
+          `${chosen.textEn}. Great cool-down tool, ${name}! Now choose your Calm Words.`,
+          `${chosen.textZh}。選對冷靜工具了，${name}！現在選擇友善冷靜的回應吧。`,
+          btnEl,
+          false
+        );
+      } else {
+        playSoftSound('gentle_nudge');
+        const btn = btnEl || document.getElementById(`s3-tool-${toolIdx}`);
+        if (btn) {
+          btn.classList.remove('shake');
+          void btn.offsetWidth;
+          btn.classList.add('shake');
+        }
+        const enMsg = `${chosen.textEn}. That might make the volcano hotter, ${name}. Pick a calm cool-down tool first!`;
+        const zhMsg = `${chosen.textZh}。這樣做可能會讓火山更熱喔，${name}。先選一個冷靜工具吧！`;
+        showCoachingToast(`💡 ${enMsg}`, zhMsg, false);
+        speakTap(enMsg, zhMsg, btn, false);
+      }
+    }
+
+    function chooseStage3Words(wordIdx, btnEl) {
+      ensureAudio();
+      const mp = getModeProgress();
+      const idx = mp.s3ScenarioIdx;
+      const sc = getBank().s3Choices[idx];
+      const chosen = sc.words[wordIdx];
+      const name = getDisplayName();
+
+      if (chosen.correct) {
+        playSoftSound('bell');
+        mp.s3Step = 'done';
+        if (!mp.s3CompletedScenarios.has(idx)) {
+          mp.s3CompletedScenarios.add(idx);
+          state.stars += 2;
+          updateVolcanoMascot();
+        }
+        showCoachingToast(`🌟 Calm words save the day, ${name}!`, `冷靜友善的說話解決了問題，${name}！`, true);
+        renderStage3();
+        speakTap(chosen.textEn.replace(/"/g, ''), chosen.textZh.replace(/[「」]/g, ''), btnEl, false);
+      } else {
+        playSoftSound('gentle_nudge');
+        const btn = btnEl || document.getElementById(`s3-word-${wordIdx}`);
+        if (btn) {
+          btn.classList.remove('shake');
+          void btn.offsetWidth;
+          btn.classList.add('shake');
+        }
+        const enMsg = `${chosen.textEn.replace(/"/g, '')}. Those words sound angry, ${name}. Try using 'I feel...' and 'Can we...'!`;
+        const zhMsg = `${chosen.textZh.replace(/[「」]/g, '')}。這句話聽起來太生氣了，${name}。試試用「我覺得……我們可以……嗎？」！`;
+        showCoachingToast(`💬 ${enMsg}`, zhMsg, false);
+        speakTap(enMsg, zhMsg, btn, false);
+      }
+    }
+
+    // =========================================================================
+    // 7. STAGE 4: BILINGUAL ROLE-PLAY STUDIO (角色扮演小劇場)
+    // =========================================================================
+    function createCharacterAvatarSVG(type, mood = 'neutral', speaking = false) {
+      const anim = speaking ? 'avatar-speaking' : '';
+      const configs = {
+        brother:       { shirt: '#3B82F6', hair: '#451A03', isGirl: false, glasses: false },
+        mom:           { shirt: '#EC4899', hair: '#78350F', isGirl: true,  glasses: false },
+        dad:           { shirt: '#0D9488', hair: '#1E293B', isGirl: false, glasses: true  },
+        classmate_girl:{ shirt: '#F59E0B', hair: '#451A03', isGirl: true,  glasses: false },
+        classmate_boy: { shirt: '#6366F1', hair: '#78350F', isGirl: false, glasses: false },
+        teacher:       { shirt: '#8B5CF6', hair: '#1E293B', isGirl: true,  glasses: true  },
+        student:       { shirt: '#14B8A6', hair: '#451A03', isGirl: false, glasses: false }
+      };
+      const cfg = configs[type] || configs.student;
+
+      const hairSVG = cfg.isGirl
+        ? `<circle cx="34" cy="42" r="10" fill="${cfg.hair}"/>
+           <circle cx="86" cy="42" r="10" fill="${cfg.hair}"/>
+           <path d="M34 40 C34 16 86 16 86 40 C78 28 42 28 34 40 Z" fill="${cfg.hair}"/>`
+        : `<path d="M34 40 C34 15 86 15 86 40 C74 26 46 26 34 40 Z" fill="${cfg.hair}"/>`;
+
+      const glassesSVG = cfg.glasses
+        ? `<rect x="42" y="39" width="14" height="10" rx="3" fill="none" stroke="#1E293B" stroke-width="2.2"/>
+           <rect x="64" y="39" width="14" height="10" rx="3" fill="none" stroke="#1E293B" stroke-width="2.2"/>
+           <line x1="56" y1="44" x2="64" y2="44" stroke="#1E293B" stroke-width="2.2"/>`
+        : '';
+
+      const mouthSVG = mood === 'happy'
+        ? `<path d="M48 56 Q60 67 72 56" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`
+        : `<path d="M48 61 Q60 53 72 61" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`;
+
+      return `
+        <svg viewBox="0 0 120 112" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto overflow-visible ${anim}">
+          <!-- Body -->
+          <rect x="34" y="70" width="52" height="36" rx="16" fill="${cfg.shirt}" stroke="#1E293B" stroke-width="3"/>
+          <!-- Neck -->
+          <rect x="52" y="62" width="16" height="12" rx="4" fill="#FDBA74"/>
+          <!-- Head -->
+          <circle cx="60" cy="44" r="26" fill="#FFEDD5" stroke="#1E293B" stroke-width="3"/>
+          ${hairSVG}
+          <!-- Eyes -->
+          <circle cx="49" cy="44" r="3" fill="#1E293B"/>
+          <circle cx="71" cy="44" r="3" fill="#1E293B"/>
+          ${glassesSVG}
+          <!-- Blush -->
+          <circle cx="42" cy="51" r="4" fill="#FDA4AF" opacity="0.75"/>
+          <circle cx="78" cy="51" r="4" fill="#FDA4AF" opacity="0.75"/>
+          ${mouthSVG}
+        </svg>
+      `;
+    }
+
+    function renderStage4(triggerEl = null) {
+      const ws = document.getElementById('stageWorkspace');
+      const mp = getModeProgress();
+      const rpBank = getBank().s4RolePlays;
+      const totalRP = rpBank.length;
+      const idx = mp.s4RolePlayIdx;
+      const rp = rpBank[idx];
+      const name = getDisplayName();
+      const modeZh = state.taskMode === 'Home Task' ? '功課角色扮演' : '課堂角色扮演';
+
+      if (!mp.selectedFeeling) mp.selectedFeeling = rp.sentenceTiles.feelings[0];
+      if (!mp.selectedAction) mp.selectedAction = rp.sentenceTiles.actions[0];
+      if (!mp.selectedSolution) mp.selectedSolution = rp.sentenceTiles.solutions[0];
+
+      const partnerMood = mp.s4Turn === 3 ? 'happy' : 'upset';
+      const studentMood = mp.s4Turn === 1 ? 'upset' : 'happy';
+      const partnerBubbleEn = mp.s4Turn === 3 ? rp.partnerReply2En : rp.partnerLine1En;
+      const partnerBubbleZh = mp.s4Turn === 3 ? rp.partnerReply2Zh : rp.partnerLine1Zh;
+
+      const builtScriptEn = `I feel ${mp.selectedFeeling.en} when ${mp.selectedAction.en}. Can we ${mp.selectedSolution.en}`;
+      const builtScriptZh = `當${mp.selectedAction.zh}的時候，我覺得${mp.selectedFeeling.zh}。我們可以${mp.selectedSolution.zh}嗎？`;
+
+      if (mp.s4Turn === 1) {
+        speakTap(
+          `${rp.titleEn}. ${rp.partnerNameEn} says: ${rp.partnerLine1En}. ${rp.coolDownPromptEn}`,
+          `${rp.titleZh}。${rp.partnerNameZh}說：${rp.partnerLine1Zh.replace(/[「」]/g, '')}。${rp.coolDownPromptZh}`,
+          triggerEl,
+          true
+        );
+      } else if (mp.s4Turn === 2) {
+        speakTap(
+          `Great job cooling down, ${name}! Tap any word tile to hear and build your calm sentence!`,
+          `冷靜下來做得好，${name}！點選任何詞語方塊即可發音並組成冷靜句子！`,
+          triggerEl,
+          true
+        );
+      } else {
+        speakTap(
+          `${rp.partnerNameEn} says: ${rp.partnerReply2En}. Now pick a friendly closing action!`,
+          `${rp.partnerNameZh}說：${rp.partnerReply2Zh.replace(/[「」]/g, '')}。現在選一個友善的結束動作吧！`,
+          triggerEl,
+          true
+        );
+      }
+
+      ws.innerHTML = `
+        <div>
+          <!-- Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div onclick="speakTap('${rp.titleEn.replace(/'/g, "\\'")}', '${rp.titleZh.replace(/'/g, "\\'")}', this)" class="cursor-pointer">
+              <span class="bg-purple-100 text-purple-900 font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full">
+                STAGE 4 • ${state.taskMode.toUpperCase()} ${modeZh} (${idx + 1} / ${totalRP})
+              </span>
+              <h2 class="font-display text-lg sm:text-2xl font-bold text-slate-800 mt-1 leading-snug">
+                🎭 ${rp.titleEn} <span class="text-purple-700 block sm:inline">• ${rp.titleZh} 🔊</span>
+              </h2>
+            </div>
+            <span onclick="speakTap('${rp.settingEn}', '${rp.settingZh}', this)"
+              class="cursor-pointer bg-slate-100 border-2 border-slate-300 text-slate-700 font-display font-bold text-xs px-3 py-1 rounded-full">
+              ${rp.settingEn} | ${rp.settingZh}
+            </span>
+          </div>
+
+          <!-- Split-Screen Bilingual Comic Stage -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-purple-50/70 border-3 border-purple-200 rounded-3xl p-3 sm:p-4 mb-3.5">
+            <!-- Left: Partner Avatar & Bilingual Speech Bubble -->
+            <div onclick="speakTap('${partnerBubbleEn.replace(/'/g, "\\'")}', '${partnerBubbleZh.replace(/[「」']/g, '')}', this)"
+              class="cursor-pointer bg-white hover:bg-purple-50/40 rounded-2xl border-2 border-purple-200 p-3 flex flex-col justify-between transition">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="font-display font-bold text-xs sm:text-sm text-purple-900 bg-purple-100 px-2.5 py-0.5 rounded-full">
+                  ${rp.partnerNameEn} ${rp.partnerNameZh} 🔊
+                </span>
+                <div class="flex gap-1" onclick="event.stopPropagation()">
+                  <button onclick="speakEn('${partnerBubbleEn.replace(/'/g, "\\'")}', false, this)"
+                    class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-xs px-2 py-0.5 rounded-lg border border-sky-300">
+                    🔊 EN
+                  </button>
+                  <button onclick="speakZh('${partnerBubbleZh.replace(/[「」']/g, '')}', false, this)"
+                    class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-xs px-2 py-0.5 rounded-lg border border-emerald-300">
+                    🔊 粵語
+                  </button>
+                </div>
+              </div>
+              ${createCharacterAvatarSVG(rp.partnerType, partnerMood, mp.s4Turn === 1 || mp.s4Turn === 3)}
+              <div class="mt-2 bg-purple-100/80 border-2 border-purple-300 rounded-2xl p-2.5 text-center">
+                <p class="font-display font-bold text-xs sm:text-sm text-slate-800 leading-snug">
+                  "${partnerBubbleEn}"
+                </p>
+                <p class="font-display font-bold text-xs sm:text-sm text-purple-950 mt-0.5 leading-snug">
+                  ${partnerBubbleZh}
+                </p>
+              </div>
+            </div>
+
+            <!-- Right: Student Avatar & Live Bilingual Script Bubble -->
+            <div onclick="speakTap(
+                '${mp.s4Turn === 1 ? 'Pause and cool my volcano first.' : builtScriptEn.replace(/'/g, "\\'")}',
+                '${mp.s4Turn === 1 ? '先停一停，幫我的火山降溫。' : builtScriptZh.replace(/'/g, "\\'")}',
+                this
+              )"
+              class="cursor-pointer bg-white hover:bg-teal-50/40 rounded-2xl border-2 border-teal-200 p-3 flex flex-col justify-between transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-display font-bold text-xs sm:text-sm text-teal-900 bg-teal-100 px-2.5 py-0.5 rounded-full">
+                  You 你 (${name}) 🔊
+                </span>
+                <span class="text-xs font-extrabold text-teal-700">Turn 回合 ${mp.s4Turn} / 3</span>
+              </div>
+              ${createCharacterAvatarSVG('student', studentMood, mp.s4Turn === 2 && mp.s4SpokenDone)}
+              <div class="mt-2 bg-teal-50 border-2 border-teal-300 rounded-2xl p-2.5 text-center">
+                ${
+                  mp.s4Turn === 1
+                    ? `<p class="font-display font-bold text-xs sm:text-sm text-teal-950">💭 Thinking: "Pause & cool my volcano first..."</p>
+                       <p class="font-display font-bold text-xs sm:text-sm text-teal-800 mt-0.5">心裡想：「先停一停，幫我的火山降溫……」</p>`
+                    : `<p class="font-display font-bold text-xs sm:text-sm text-teal-950 leading-snug">"${builtScriptEn}"</p>
+                       <p class="font-display font-bold text-xs sm:text-sm text-teal-800 mt-0.5 leading-snug">「${builtScriptZh}」</p>`
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Turn Controls -->
+          ${
+            mp.s4Turn === 1
+              ? `
+                <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-3.5 sm:p-4">
+                  <div onclick="speakTap('${rp.coolDownPromptEn.replace(/'/g, "\\'")}', '${rp.coolDownPromptZh.replace(/'/g, "\\'")}', this)"
+                    class="cursor-pointer font-display font-bold text-sm sm:text-base text-amber-950 mb-2 leading-snug">
+                    <div>Step 1 (Pause & Cool Down): ${rp.coolDownPromptEn} 🔊</div>
+                    <div class="text-amber-800 mt-0.5">第一步（先停一停、冷靜下來）：${rp.coolDownPromptZh}</div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${rp.coolDownOptions.map((opt, oIdx) => `
+                      <button id="rp-cd-${oIdx}" onclick="chooseRolePlayCoolDown(${oIdx}, this)"
+                        class="btn-3d min-h-[64px] p-3 rounded-2xl border-3 bg-white hover:bg-amber-100 border-slate-300 font-display font-bold text-left flex items-center justify-between gap-3 text-slate-800">
+                        <div class="flex items-center gap-3">
+                          <span class="text-2xl shrink-0">${opt.icon}</span>
+                          <div>
+                            <div class="text-sm sm:text-base leading-snug">${opt.textEn}</div>
+                            <div class="text-xs sm:text-sm text-slate-600 mt-0.5">${opt.textZh}</div>
+                          </div>
+                        </div>
+                        <span class="text-base shrink-0 opacity-75">🔊</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `
+              : mp.s4Turn === 2
+                ? `
+                  <div class="bg-sky-50 border-3 border-sky-300 rounded-3xl p-3.5 sm:p-4 space-y-2.5">
+                    <div class="font-display font-bold text-sm sm:text-base text-sky-950">
+                      Step 2 (Tap any tile to hear & build your "I-Statement" 點選詞語方塊即轉語音並組句):
+                    </div>
+
+                    <!-- Tile Row 1: Feeling -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span onclick="speakTap('I feel', '我覺得', this)" class="cursor-pointer font-display font-bold text-xs sm:text-sm text-slate-700 mr-1">I feel 我覺得 🔊：</span>
+                      ${rp.sentenceTiles.feelings.map((item, fIdx) => {
+                        const selected = mp.selectedFeeling.en === item.en;
+                        return `
+                          <button onclick="setRolePlayTile('feeling', ${fIdx}, this)"
+                            class="btn-3d px-3 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm border-2 ${
+                              selected
+                                ? 'bg-rose-500 border-rose-700 text-white'
+                                : 'bg-white border-rose-300 text-rose-800 hover:bg-rose-50'
+                            }">${item.en} (${item.zh}) 🔊</button>
+                        `;
+                      }).join('')}
+                    </div>
+
+                    <!-- Tile Row 2: Action -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span onclick="speakTap('when', '當', this)" class="cursor-pointer font-display font-bold text-xs sm:text-sm text-slate-700 mr-1">when 當 🔊：</span>
+                      ${rp.sentenceTiles.actions.map((item, aIdx) => {
+                        const selected = mp.selectedAction.en === item.en;
+                        return `
+                          <button onclick="setRolePlayTile('action', ${aIdx}, this)"
+                            class="btn-3d px-3 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm border-2 ${
+                              selected
+                                ? 'bg-amber-400 border-amber-600 text-amber-950'
+                                : 'bg-white border-amber-300 text-amber-900 hover:bg-amber-50'
+                            }">${item.en} (${item.zh}) 🔊</button>
+                        `;
+                      }).join('')}
+                    </div>
+
+                    <!-- Tile Row 3: Solution -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span onclick="speakTap('Can we', '我們可以', this)" class="cursor-pointer font-display font-bold text-xs sm:text-sm text-slate-700 mr-1">Can we 我們可以 🔊：</span>
+                      ${rp.sentenceTiles.solutions.map((item, sIdx) => {
+                        const selected = mp.selectedSolution.en === item.en;
+                        return `
+                          <button onclick="setRolePlayTile('solution', ${sIdx}, this)"
+                            class="btn-3d px-3 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm border-2 ${
+                              selected
+                                ? 'bg-teal-500 border-teal-700 text-white'
+                                : 'bg-white border-teal-300 text-teal-900 hover:bg-teal-50'
+                            }">${item.en} (${item.zh}) 🔊</button>
+                        `;
+                      }).join('')}
+                    </div>
+
+                    <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap gap-2">
+                        <button onclick="speakAndActRolePlay('current', this)"
+                          class="btn-3d bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-2xl border-2 border-purple-800 flex items-center gap-1.5">
+                          <span>🎤</span>
+                          <span>Read Sentence 朗讀全句</span>
+                        </button>
+                        <button onclick="speakAndActRolePlay('en', this)"
+                          class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-xs sm:text-sm px-3 py-2 rounded-2xl border-2 border-sky-700">
+                          🔊 EN
+                        </button>
+                        <button onclick="speakAndActRolePlay('zh', this)"
+                          class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xs sm:text-sm px-3 py-2 rounded-2xl border-2 border-emerald-700">
+                          🔊 粵語
+                        </button>
+                      </div>
+
+                      ${
+                        mp.s4SpokenDone
+                          ? `<button onclick="advanceRolePlayToResolution(this)"
+                              class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-2xl border-2 border-amber-600">
+                              See Reply 看對方回應 ➡
+                            </button>`
+                          : `<span class="text-xs font-bold text-slate-500">Tap Read Sentence & say it aloud! 按朗讀全句並跟著說！</span>`
+                      }
+                    </div>
+                  </div>
+                `
+                : `
+                  <div class="bg-teal-50 border-3 border-teal-300 rounded-3xl p-3.5 sm:p-4">
+                    <div class="font-display font-bold text-sm sm:text-base text-teal-950 mb-2">
+                      Step 3 (Friendly Finish 美好結局): Pick how ${name} finishes the role-play 選擇友善的結束動作：
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      ${rp.closingOptions.map((cOpt, cIdx) => `
+                        <button onclick="completeRolePlayClosing(${cIdx}, this)"
+                          class="btn-3d min-h-[64px] p-3 rounded-2xl border-3 bg-white hover:bg-teal-100 border-teal-400 font-display font-bold text-left flex items-center justify-between gap-3 text-teal-950">
+                          <div class="flex items-center gap-3">
+                            <span class="text-2xl shrink-0">${cOpt.icon}</span>
+                            <div>
+                              <div class="text-sm sm:text-base leading-snug">${cOpt.textEn}</div>
+                              <div class="text-xs sm:text-sm text-teal-800 mt-0.5">${cOpt.textZh}</div>
+                            </div>
+                          </div>
+                          <span class="text-base shrink-0 opacity-75">🔊</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `
+          }
+        </div>
+
+        <!-- Bottom Role-Play Switcher & Certificate Trigger -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex gap-1.5">
+            ${rpBank.map((_, i) => `
+              <button onclick="selectRolePlayScene(${i}, this)"
+                class="w-9 h-9 rounded-xl font-display font-bold border-2 ${
+                  i === idx
+                    ? 'bg-purple-500 text-white border-purple-700'
+                    : mp.s4CompletedRolePlays.has(i)
+                      ? 'bg-teal-100 text-teal-800 border-teal-400'
+                      : 'bg-slate-100 text-slate-600 border-slate-300'
+                }">${i + 1}</button>
+            `).join('')}
+          </div>
+
+          ${
+            idx < totalRP - 1
+              ? `<button onclick="selectRolePlayScene(${idx + 1}, this)"
+                  class="btn-3d bg-purple-500 hover:bg-purple-600 text-white font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl border-2 border-purple-700">
+                  Next Role-Play 下一個劇本 ➡
+                </button>`
+              : `<button onclick="triggerCalmHeroAward(this)"
+                  class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl border-2 border-amber-600">
+                  🏅 Open ${name}'s Certificate 開啟完成證書！
+                </button>`
+          }
+        </div>
+      `;
+    }
+
+    function selectRolePlayScene(index, btnEl) {
+      playSoftSound('chime');
+      const mp = getModeProgress();
+      const rp = getBank().s4RolePlays[index];
+      mp.s4RolePlayIdx = index;
+      mp.s4Turn = 1;
+      mp.selectedFeeling = rp.sentenceTiles.feelings[0];
+      mp.selectedAction = rp.sentenceTiles.actions[0];
+      mp.selectedSolution = rp.sentenceTiles.solutions[0];
+      mp.s4SpokenDone = false;
+      renderStage4(btnEl);
+    }
+
+    function chooseRolePlayCoolDown(optIdx, btnEl) {
+      ensureAudio();
+      const mp = getModeProgress();
+      const rp = getBank().s4RolePlays[mp.s4RolePlayIdx];
+      const chosen = rp.coolDownOptions[optIdx];
+      const name = getDisplayName();
+
+      if (chosen.correct) {
+        playSoftSound('chime');
+        mp.s4Turn = 2;
+        showCoachingToast(
+          `🌬️ Great pause, ${name}! Now build your calm sentence.`,
+          `先停下來冷靜做得好，${name}！現在組成你的「我訊息」句子吧。`,
+          true
+        );
+        renderStage4();
+        speakTap(
+          `${chosen.textEn}. Great pause, ${name}! Now tap any word tile to build your calm sentence.`,
+          `${chosen.textZh}。先停下來冷靜做得好，${name}！現在點選詞語方塊組成你的句子吧。`,
+          btnEl,
+          false
+        );
+      } else {
+        playSoftSound('gentle_nudge');
+        const btn = btnEl || document.getElementById(`rp-cd-${optIdx}`);
+        if (btn) {
+          btn.classList.remove('shake');
+          void btn.offsetWidth;
+          btn.classList.add('shake');
+        }
+        const enHint = `${chosen.textEn}. Careful, ${name}! Cool your volcano first before you respond.`;
+        const zhHint = `${chosen.textZh}。小心喔，${name}！回應之前要先幫火山降溫！`;
+        showCoachingToast(`💡 ${enHint}`, zhHint, false);
+        speakTap(enHint, zhHint, btn, false);
+      }
+    }
+
+    function setRolePlayTile(part, tileIdx, btnEl) {
+      playSoftSound('chime');
+      const mp = getModeProgress();
+      const rp = getBank().s4RolePlays[mp.s4RolePlayIdx];
+      let chosenTile = null;
+      if (part === 'feeling') {
+        mp.selectedFeeling = rp.sentenceTiles.feelings[tileIdx];
+        chosenTile = mp.selectedFeeling;
+      }
+      if (part === 'action') {
+        mp.selectedAction = rp.sentenceTiles.actions[tileIdx];
+        chosenTile = mp.selectedAction;
+      }
+      if (part === 'solution') {
+        mp.selectedSolution = rp.sentenceTiles.solutions[tileIdx];
+        chosenTile = mp.selectedSolution;
+      }
+      renderStage4();
+      if (chosenTile) {
+        speakTap(chosenTile.en, chosenTile.zh, btnEl, false);
+      }
+    }
+
+    function speakAndActRolePlay(lang, btnEl) {
+      ensureAudio();
+      playSoftSound('bell');
+      const mp = getModeProgress();
+      const name = getDisplayName();
+      const scriptEn = `I feel ${mp.selectedFeeling.en} when ${mp.selectedAction.en}. Can we ${mp.selectedSolution.en}`;
+      const scriptZh = `當${mp.selectedAction.zh}的時候，我覺得${mp.selectedFeeling.zh}。我們可以${mp.selectedSolution.zh}嗎？`;
+      mp.s4SpokenDone = true;
+
+      showCoachingToast(
+        `🎤 Your turn, ${name}! Say it out loud!`,
+        `輪到你了，${name}！跟著語音大聲說出來吧！`,
+        true
+      );
+      renderStage4();
+      if (lang === 'zh') {
+        speakZh(scriptZh, false, btnEl);
+      } else if (lang === 'en') {
+        speakEn(scriptEn, false, btnEl);
+      } else {
+        speakTap(scriptEn, scriptZh, btnEl, false);
+      }
+    }
+
+    function advanceRolePlayToResolution(btnEl) {
+      playSoftSound('chime');
+      const mp = getModeProgress();
+      mp.s4Turn = 3;
+      renderStage4(btnEl);
+    }
+
+    function completeRolePlayClosing(cIdx, btnEl) {
+      ensureAudio();
+      const mp = getModeProgress();
+      const rpBank = getBank().s4RolePlays;
+      const idx = mp.s4RolePlayIdx;
+      const chosen = rpBank[idx].closingOptions[cIdx];
+      const name = getDisplayName();
+
+      if (!mp.s4CompletedRolePlays.has(idx)) {
+        mp.s4CompletedRolePlays.add(idx);
+        state.stars += 3;
+        updateVolcanoMascot();
+      }
+      playSoftSound('bell');
+      showCoachingToast(
+        `🌟 Bravo, ${name}! Role-Play ${idx + 1} completed! (+3 Stars)`,
+        `太棒了，${name}！你完成了第 ${idx + 1} 個角色扮演！（+3 顆星星）`,
+        true
+      );
+      speakTap(
+        `${chosen.textEn}. Bravo, ${name}! You solved the role-play with calm words and teamwork!`,
+        `${chosen.textZh}。太棒了，${name}！你用冷靜友善的說話完成了角色扮演！`,
+        btnEl,
+        false
+      );
+
+      if (idx < rpBank.length - 1) {
+        setTimeout(() => selectRolePlayScene(idx + 1), 2200);
+      } else {
+        setTimeout(() => triggerCalmHeroAward(), 2200);
+      }
+    }
+
+    // =========================================================================
+    // 8. BILINGUAL CERTIFICATE & RESTART
+    // =========================================================================
+    function triggerCalmHeroAward(btnEl) {
+      const name = getDisplayName();
+      const mp = getModeProgress();
+      playSoftSound('bell');
+      launchConfetti();
+
+      const isHome = state.taskMode === 'Home Task';
+      document.getElementById('certModeBadge').textContent = isHome
+        ? '🏠 HOME TASK • 功課練習完成證書'
+        : '🏫 CLASSWORK • 課堂練習完成證書';
+      document.getElementById('certStudentName').textContent = name;
+
+      const classStr = state.studentClass ? `Class 班別: ${state.studentClass}  •  ` : '';
+      document.getElementById('certClassDate').textContent = `${classStr}Date 日期: ${state.taskDate}`;
+      document.getElementById('heroStarSummary').textContent = `⭐ ${state.stars}`;
+      document.getElementById('certToolsSummary').textContent = `✅ ${state.s2CompletedTools.size} / 3 Tools`;
+      document.getElementById('certRolePlaySummary').textContent = `🎭 ${mp.s4CompletedRolePlays.size} / 4 Done`;
+
+      document.getElementById('certSignOffTitle').textContent = isHome
+        ? 'Parent / Guardian Check-Off 家長簽署欄：'
+        : 'Teacher / Classroom Check-Off 老師簽署欄：';
+      document.getElementById('certSignOffHint').textContent = isHome
+        ? 'Take a screenshot or print to share your Home Task! 請截圖或列印與老師分享功課成果！'
+        : 'Great classroom teamwork! Show this certificate to your teacher! 課堂表現出色，請向老師展示證書！';
+
+      document.getElementById('heroModal').classList.remove('hidden');
+      speakTap(
+        `Congratulations, ${name}! You earned the Calm Hero Certificate!`,
+        `恭喜你，${name}！你獲得了冷靜小英雄證書！`,
+        btnEl,
+        false
+      );
+    }
+
+    function closeHeroModal() {
+      playSoftSound('chime');
+      document.getElementById('heroModal').classList.add('hidden');
+    }
+
+    function restartAdventure() {
+      playSoftSound('chime');
+      stopBreathingTimer();
+      state.currentStage = 1;
+      state.stars = 0;
+      state.s1SubMode = 'body';
+      state.foundBodyClues.clear();
+      state.s2Tool = 'breathing';
+      state.breathCyclesDone = 0;
+      state.starsTapped = 0;
+      state.safeChoicesPicked.clear();
+      state.s2CompletedTools.clear();
+      state.progressByMode['Home Task'] = createEmptyModeProgress();
+      state.progressByMode['Classwork'] = createEmptyModeProgress();
+
+      document.getElementById('heroModal').classList.add('hidden');
+      updateVolcanoMascot();
+      switchStage(1);
+    }
+
+    // Initialize Application
+    initDefaultDate();
+    applyModeTheme();
+    updateProfileUI();
+    updateVolcanoMascot();
+    updateStageNavTabs();
+    renderStage1();
+  </script>
+</body>
+</html>
